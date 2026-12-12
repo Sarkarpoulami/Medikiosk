@@ -1,0 +1,183 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Patient Selection</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f0f0f0; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; }
+        .btn { padding: 15px 30px; background: #10b981; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; margin: 10px; }
+        .btn:hover { background: #059669; }
+        .result { margin: 20px 0; padding: 15px; border-radius: 8px; }
+        .success { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+        .error { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        .info { background: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Patient Selection Flow Test</h1>
+        <p>This page tests the patient selection and Aadhar verification flow to identify any issues.</p>
+        
+        <div id="results"></div>
+        
+        <h3>Test Actions:</h3>
+        <button class="btn" onclick="testDirectRedirect()">🎯 Test Direct Redirect to Aadhar</button>
+        <button class="btn" onclick="testJavaScriptFiles()">📜 Test JavaScript Files</button>
+        <button class="btn" onclick="testLocalStorage()">💾 Test LocalStorage</button>
+        <button class="btn" onclick="testPatientSelection()">👤 Test selectPatient() Function</button>
+        <button class="btn" onclick="clearAllData()">🗑️ Clear All Data</button>
+        
+        <h3>Quick Navigation:</h3>
+        <button class="btn" onclick="goToSelection()">🏠 Go to Selection</button>
+        <button class="btn" onclick="goToAadhar()">🆔 Go to Aadhar Verification</button>
+        <button class="btn" onclick="goToRegistration()">📝 Go to Registration</button>
+        <button class="btn" onclick="goToServices()">🔧 Go to Patient Services</button>
+    </div>
+    
+    <script>
+        function showResult(message, type = 'info') {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `result ${type}`;
+            div.innerHTML = `<strong>${new Date().toLocaleTimeString()}</strong>: ${message}`;
+            results.appendChild(div);
+            console.log(`[${type.toUpperCase()}]`, message);
+        }
+        
+        function testDirectRedirect() {
+            showResult("Testing direct redirect to aadhar-verification.html...", "info");
+            setTimeout(() => {
+                try {
+                    window.location.href = 'aadhar-verification.html';
+                } catch (error) {
+                    showResult(`Direct redirect failed: ${error.message}`, "error");
+                }
+            }, 1000);
+        }
+        
+        function testJavaScriptFiles() {
+            showResult("Testing JavaScript files accessibility...", "info");
+            
+            // Test if main script objects exist
+            const tests = [
+                { name: 'window.Medikiosk', exists: typeof window.Medikiosk !== 'undefined' },
+                { name: 'localStorage', exists: typeof localStorage !== 'undefined' },
+                { name: 'console', exists: typeof console !== 'undefined' }
+            ];
+            
+            tests.forEach(test => {
+                if (test.exists) {
+                    showResult(`✅ ${test.name} is available`, "success");
+                } else {
+                    showResult(`❌ ${test.name} is not available`, "error");
+                }
+            });
+        }
+        
+        function testLocalStorage() {
+            showResult("Testing localStorage functionality...", "info");
+            
+            try {
+                // Test write
+                localStorage.setItem('test_key', 'test_value');
+                showResult("✅ LocalStorage write test passed", "success");
+                
+                // Test read
+                const value = localStorage.getItem('test_key');
+                if (value === 'test_value') {
+                    showResult("✅ LocalStorage read test passed", "success");
+                } else {
+                    showResult(`❌ LocalStorage read test failed. Expected 'test_value', got '${value}'`, "error");
+                }
+                
+                // Cleanup
+                localStorage.removeItem('test_key');
+                showResult("✅ LocalStorage cleanup completed", "success");
+                
+                // Show existing keys
+                const keys = Object.keys(localStorage).filter(key => key.startsWith('medikiosk'));
+                showResult(`📋 Found ${keys.length} MediKiosk localStorage keys: ${keys.join(', ')}`, "info");
+                
+            } catch (error) {
+                showResult(`❌ LocalStorage test failed: ${error.message}`, "error");
+            }
+        }
+        
+        function testPatientSelection() {
+            showResult("Testing patient selection function...", "info");
+            
+            try {
+                // Simulate the selectPatient function
+                localStorage.setItem('medikiosk_user_type', 'patient');
+                showResult("✅ User type set to 'patient'", "success");
+                
+                // Clear previous data as the real function does
+                const keysToRemove = [
+                    'medikiosk_clinical_assessment',
+                    'medikiosk_existing_patient', 
+                    'medikiosk_verified_aadhar'
+                ];
+                
+                keysToRemove.forEach(key => {
+                    localStorage.removeItem(key);
+                });
+                showResult("✅ Cleared previous patient data", "success");
+                
+                showResult("✅ Patient selection simulation completed successfully", "success");
+                showResult("🎯 Redirecting to Aadhar verification in 3 seconds...", "info");
+                
+                setTimeout(() => {
+                    window.location.href = 'aadhar-verification.html';
+                }, 3000);
+                
+            } catch (error) {
+                showResult(`❌ Patient selection test failed: ${error.message}`, "error");
+            }
+        }
+        
+        function clearAllData() {
+            showResult("Clearing all MediKiosk data...", "info");
+            
+            try {
+                const keys = Object.keys(localStorage).filter(key => key.startsWith('medikiosk'));
+                keys.forEach(key => localStorage.removeItem(key));
+                showResult(`✅ Cleared ${keys.length} MediKiosk localStorage keys`, "success");
+                
+            } catch (error) {
+                showResult(`❌ Clear data failed: ${error.message}`, "error");
+            }
+        }
+        
+        // Navigation functions
+        function goToSelection() {
+            showResult("Navigating to selection.html...", "info");
+            window.location.href = 'selection.html';
+        }
+        
+        function goToAadhar() {
+            showResult("Navigating to aadhar-verification.html...", "info");
+            window.location.href = 'aadhar-verification.html';
+        }
+        
+        function goToRegistration() {
+            showResult("Navigating to patient-registration.html...", "info");
+            window.location.href = 'patient-registration.html';
+        }
+        
+        function goToServices() {
+            showResult("Navigating to patient-services.html...", "info");
+            window.location.href = 'patient-services.html';
+        }
+        
+        // Auto-run basic tests on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            showResult("🚀 Patient Selection Flow Test Page Loaded", "success");
+            showResult("Current URL: " + window.location.href, "info");
+            testJavaScriptFiles();
+            testLocalStorage();
+        });
+        
+        console.log("🔍 Patient Selection Flow Test Page Ready!");
+    </script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Patient Queue Data</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .data { background: #f5f5f5; padding: 10px; border-radius: 3px; font-family: monospace; white-space: pre-wrap; }
+        .btn { padding: 10px 15px; margin: 5px; cursor: pointer; border: none; border-radius: 3px; }
+        .primary { background: #007bff; color: white; }
+        .success { background: #28a745; color: white; }
+        .danger { background: #dc3545; color: white; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Patient Queue Debug Tool</h1>
+    
+    <button class="btn primary" onclick="checkData()">🔍 Check Data</button>
+    <button class="btn success" onclick="addTestPatient()">➕ Add Test Patient</button>
+    <button class="btn danger" onclick="clearData()">🗑️ Clear All Data</button>
+    
+    <div class="section">
+        <h3>Patient Queue Data:</h3>
+        <div id="patientQueue" class="data">Click "Check Data" to load...</div>
+    </div>
+    
+    <div class="section">
+        <h3>Doctor Queue Data:</h3>
+        <div id="doctorQueue" class="data">Click "Check Data" to load...</div>
+    </div>
+    
+    <div class="section">
+        <h3>Actions:</h3>
+        <p id="status">Ready</p>
+    </div>
+
+    <script>
+        function checkData() {
+            document.getElementById('status').textContent = 'Checking localStorage...';
+            
+            // Check patient queue
+            const patientQueue = localStorage.getItem('medikiosk_patient_queue');
+            const doctorQueue = localStorage.getItem('medikiosk_doctor_queue_persistent');
+            
+            document.getElementById('patientQueue').textContent = 
+                patientQueue ? JSON.stringify(JSON.parse(patientQueue), null, 2) : 'NULL or EMPTY';
+                
+            document.getElementById('doctorQueue').textContent = 
+                doctorQueue ? JSON.stringify(JSON.parse(doctorQueue), null, 2) : 'NULL or EMPTY';
+                
+            const patientCount = patientQueue ? JSON.parse(patientQueue).length : 0;
+            const doctorCount = doctorQueue ? JSON.parse(doctorQueue).length : 0;
+            
+            document.getElementById('status').textContent = 
+                `✅ Data loaded - Patient Queue: ${patientCount} patients, Doctor Queue: ${doctorCount} patients`;
+        }
+        
+        function addTestPatient() {
+            const testPatient = {
+                id: Date.now(),
+                name: 'Test Patient',
+                aadharNumber: '999888777666',
+                phone: '+91 9999999999',
+                personalInfo: {
+                    fullName: 'Test Patient',
+                    aadharNumber: '999888777666',  
+                    phoneNumber: '+91 9999999999'
+                },
+                registrationTime: new Date().toISOString(),
+                timestamp: new Date().toLocaleString(),
+                status: 'waiting',
+                source: 'Debug Tool',
+                isActive: false
+            };
+            
+            // Add to both queues
+            const patientQueue = JSON.parse(localStorage.getItem('medikiosk_patient_queue') || '[]');
+            patientQueue.push(testPatient);
+            localStorage.setItem('medikiosk_patient_queue', JSON.stringify(patientQueue));
+            
+            const doctorQueue = JSON.parse(localStorage.getItem('medikiosk_doctor_queue_persistent') || '[]');
+            doctorQueue.push(testPatient);
+            localStorage.setItem('medikiosk_doctor_queue_persistent', JSON.stringify(doctorQueue));
+            
+            document.getElementById('status').textContent = '✅ Test patient added to both queues!';
+            checkData(); // Refresh display
+        }
+        
+        function clearData() {
+            if (confirm('Clear all patient data?')) {
+                localStorage.removeItem('medikiosk_patient_queue');
+                localStorage.removeItem('medikiosk_doctor_queue_persistent');
+                document.getElementById('status').textContent = '🗑️ All data cleared!';
+                checkData(); // Refresh display
+            }
+        }
+        
+        // Auto-load data on page load
+        checkData();
+    </script>
+</body>
+</html>

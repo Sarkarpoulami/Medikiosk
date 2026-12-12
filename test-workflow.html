@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Complete Workflow</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; line-height: 1.6; }
+        .section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+        .success { background: #d4edda; border-color: #c3e6cb; }
+        .info { background: #d1ecf1; border-color: #bee5eb; }
+        .warning { background: #fff3cd; border-color: #ffeaa7; }
+        button { padding: 10px 15px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        .secondary { background: #6c757d; }
+        .danger { background: #dc3545; }
+        .success-btn { background: #28a745; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 4px; overflow-x: auto; }
+        .patient-card { background: #f8f9fa; padding: 15px; margin: 10px 0; border-radius: 6px; border-left: 4px solid #007bff; }
+    </style>
+</head>
+<body>
+    <h1>🔄 Complete Workflow Test</h1>
+    
+    <div class="section info">
+        <h2>📋 How the Real System Works</h2>
+        <p><strong>Step 1:</strong> User completes registration → Data saved to localStorage</p>
+        <p><strong>Step 2:</strong> Same/different user enters Aadhar → System checks saved data</p>
+        <p><strong>Step 3:</strong> If found → Patient Dashboard, If not found → New Registration</p>
+        <p><em>No hardcoded test data - everything based on real user registrations!</em></p>
+    </div>
+
+    <div class="section">
+        <h2>🗃️ Current Patient Database</h2>
+        <button onclick="showCurrentDatabase()">Show Registered Patients</button>
+        <button onclick="clearDatabase()" class="danger">Clear All Data</button>
+        <div id="database-display"></div>
+    </div>
+
+    <div class="section">
+        <h2>➕ Add Sample Patient (For Testing)</h2>
+        <p>Add a sample patient to test the verification flow:</p>
+        <button onclick="addSamplePatient()" class="success-btn">Add Sample Patient</button>
+        <div id="sample-result"></div>
+    </div>
+
+    <div class="section">
+        <h2>🚀 Test Complete Flow</h2>
+        <ol>
+            <li><button onclick="startRegistration()">Start Patient Registration</button></li>
+            <li><button onclick="testAadharVerification()" class="secondary">Test Aadhar Verification</button></li>
+            <li><button onclick="showDashboard()">Go to Patient Dashboard</button></li>
+        </ol>
+    </div>
+
+    <div class="section">
+        <h2>🔍 Manual Aadhar Check</h2>
+        <input type="text" id="manual-aadhar" placeholder="Enter Aadhar number to check" maxlength="14">
+        <button onclick="checkManualAadhar()">Check This Aadhar</button>
+        <div id="manual-result"></div>
+    </div>
+
+    <script>
+        function showCurrentDatabase() {
+            const display = document.getElementById('database-display');
+            
+            try {
+                const queueStr = localStorage.getItem('medikiosk_patient_queue');
+                const currentPatientStr = localStorage.getItem('medikiosk_patient_data');
+                
+                let html = '<h3>📊 Patient Database Status</h3>';
+                
+                if (queueStr) {
+                    const queue = JSON.parse(queueStr);
+                    html += `<p><strong>Total Registered Patients:</strong> ${queue.length}</p>`;
+                    
+                    if (queue.length > 0) {
+                        html += '<div>';
+                        queue.forEach((patient, index) => {
+                            html += `
+                                <div class="patient-card">
+                                    <strong>${patient.fullName || 'Unknown Name'}</strong><br>
+                                    <strong>Aadhar:</strong> ${patient.aadharNumber || 'Not set'}<br>
+                                    <strong>Phone:</strong> ${patient.phoneNumber || 'Not set'}<br>
+                                    <strong>Age:</strong> ${patient.age || 'Not set'}<br>
+                                    ${patient.bp ? `<strong>BP:</strong> ${patient.bp}<br>` : ''}
+                                    ${patient.weight ? `<strong>Weight:</strong> ${patient.weight} kg<br>` : ''}
+                                    <small>Registered: ${patient.timestamp || 'Unknown time'}</small>
+                                </div>
+                            `;
+                        });
+                        html += '</div>';
+                    }
+                } else {
+                    html += '<p class="warning">❌ No patients in database queue</p>';
+                }
+                
+                if (currentPatientStr) {
+                    const currentPatient = JSON.parse(currentPatientStr);
+                    html += `
+                        <h4>Current Session Patient:</h4>
+                        <div class="patient-card">
+                            <strong>${currentPatient.fullName || 'Unknown Name'}</strong><br>
+                            <strong>Aadhar:</strong> ${currentPatient.aadharNumber || 'Not set'}
+                        </div>
+                    `;
+                } else {
+                    html += '<p>No current session patient</p>';
+                }
+                
+                display.innerHTML = html;
+                
+            } catch (error) {
+                display.innerHTML = `<p class="error">Error reading database: ${error.message}</p>`;
+            }
+        }
+
+        function clearDatabase() {
+            if (confirm('⚠️ This will clear ALL patient data. Are you sure?')) {
+                localStorage.removeItem('medikiosk_patient_queue');
+                localStorage.removeItem('medikiosk_patient_data');
+                localStorage.removeItem('medikiosk_existing_patient');
+                localStorage.removeItem('medikiosk_verified_aadhar');
+                localStorage.removeItem('medikiosk_registration_temp');
+                
+                document.getElementById('database-display').innerHTML = '<p class="success">✅ All patient data cleared!</p>';
+                console.log('All patient data cleared');
+            }
+        }
+
+        function addSamplePatient() {
+            const samplePatient = {
+                id: 'PT_' + Date.now(),
+                fullName: 'Sample Patient',
+                aadharNumber: '999999999999',
+                phoneNumber: '9999999999',
+                email: 'sample@example.com',
+                age: 30,
+                gender: 'Male',
+                bloodGroup: 'O+',
+                bp: '120/80',
+                weight: '70',
+                timestamp: new Date().toISOString()
+            };
+
+            try {
+                // Add to queue
+                let queue = [];
+                const queueStr = localStorage.getItem('medikiosk_patient_queue');
+                if (queueStr) {
+                    queue = JSON.parse(queueStr);
+                }
+                
+                // Check if already exists
+                const exists = queue.find(p => p.aadharNumber === samplePatient.aadharNumber);
+                if (exists) {
+                    document.getElementById('sample-result').innerHTML = '<p class="warning">⚠️ Sample patient already exists in database</p>';
+                    return;
+                }
+                
+                queue.push(samplePatient);
+                localStorage.setItem('medikiosk_patient_queue', JSON.stringify(queue));
+                
+                document.getElementById('sample-result').innerHTML = `
+                    <p class="success">✅ Sample patient added!</p>
+                    <p><strong>Aadhar:</strong> ${samplePatient.aadharNumber}</p>
+                    <p><strong>Name:</strong> ${samplePatient.fullName}</p>
+                    <p>You can now test Aadhar verification with this number.</p>
+                `;
+                
+                console.log('Sample patient added:', samplePatient);
+                
+            } catch (error) {
+                document.getElementById('sample-result').innerHTML = `<p class="error">Error adding sample patient: ${error.message}</p>`;
+            }
+        }
+
+        function startRegistration() {
+            window.location.href = 'patient-registration.html';
+        }
+
+        function testAadharVerification() {
+            window.location.href = 'aadhar-verification.html';
+        }
+
+        function showDashboard() {
+            window.location.href = 'patient-dashboard.html';
+        }
+
+        function checkManualAadhar() {
+            const aadhar = document.getElementById('manual-aadhar').value.replace(/\s/g, '');
+            const resultDiv = document.getElementById('manual-result');
+            
+            if (!aadhar || aadhar.length !== 12) {
+                resultDiv.innerHTML = '<p class="warning">Please enter a valid 12-digit Aadhar number</p>';
+                return;
+            }
+
+            try {
+                let found = false;
+                let patient = null;
+
+                // Check queue
+                const queueStr = localStorage.getItem('medikiosk_patient_queue');
+                if (queueStr) {
+                    const queue = JSON.parse(queueStr);
+                    patient = queue.find(p => {
+                        const storedAadhar = p.aadharNumber ? p.aadharNumber.replace(/\s/g, '') : '';
+                        return storedAadhar === aadhar;
+                    });
+                    if (patient) found = true;
+                }
+
+                // Check current patient
+                if (!found) {
+                    const currentPatientStr = localStorage.getItem('medikiosk_patient_data');
+                    if (currentPatientStr) {
+                        const currentPatient = JSON.parse(currentPatientStr);
+                        const currentAadhar = currentPatient.aadharNumber ? currentPatient.aadharNumber.replace(/\s/g, '') : '';
+                        if (currentAadhar === aadhar) {
+                            patient = currentPatient;
+                            found = true;
+                        }
+                    }
+                }
+
+                if (found && patient) {
+                    resultDiv.innerHTML = `
+                        <div class="patient-card success">
+                            <h4>✅ Patient Found</h4>
+                            <p><strong>Name:</strong> ${patient.fullName}</p>
+                            <p><strong>Phone:</strong> ${patient.phoneNumber}</p>
+                            <p><strong>Age:</strong> ${patient.age}</p>
+                            ${patient.bp ? `<p><strong>BP:</strong> ${patient.bp}</p>` : ''}
+                            ${patient.weight ? `<p><strong>Weight:</strong> ${patient.weight} kg</p>` : ''}
+                            <p><strong>Expected Action:</strong> Redirect to Patient Dashboard</p>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="patient-card warning">
+                            <h4>❌ Patient Not Found</h4>
+                            <p>Aadhar number <strong>${aadhar}</strong> is not in the database.</p>
+                            <p><strong>Expected Action:</strong> Redirect to Registration Form</p>
+                        </div>
+                    `;
+                }
+
+            } catch (error) {
+                resultDiv.innerHTML = `<p class="error">Error checking Aadhar: ${error.message}</p>`;
+            }
+        }
+
+        // Format Aadhar input
+        document.getElementById('manual-aadhar').addEventListener('input', function() {
+            let value = this.value.replace(/\D/g, '');
+            if (value.length > 12) value = value.slice(0, 12);
+            
+            if (value.length > 8) {
+                this.value = value.replace(/(\d{4})(\d{4})(\d{4})/, '$1 $2 $3');
+            } else if (value.length > 4) {
+                this.value = value.replace(/(\d{4})(\d{4})/, '$1 $2');
+            } else {
+                this.value = value;
+            }
+        });
+
+        // Load database on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            showCurrentDatabase();
+        });
+
+        console.log('Workflow test page loaded');
+    </script>
+</body>
+</html>

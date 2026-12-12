@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant for Queries - Medikiosk</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/clinical-assessment.css">
+    <link rel="stylesheet" href="styles/ai-assistant.css">
+    <link rel="stylesheet" href="styles/language.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <a href="index.html" class="logo-link">
+                        <div class="emblem" role="img" aria-label="Government Emblem"></div>
+                        <div class="logo-text">
+                            <h1>Medikiosk</h1>
+                            <p class="tagline" data-translate="ai_queries_title">AI Assistant for Queries</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="nav-actions">
+                    <button class="btn-icon" id="voice-toggle" title="Toggle Voice Guidance">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                    <div class="language-selector">
+                        <select id="language"></select>
+                    </div>
+                    <button class="btn btn-secondary btn-small" onclick="window.location.href='patient-registration.html'">
+                        <i class="fas fa-arrow-left"></i>
+                        <span data-translate="back">Back</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="main-content" id="main-content">
+        <div class="container">
+            <section class="assistant-section" aria-labelledby="assistant-title">
+                <div class="section-header">
+                    <p class="eyebrow" data-translate="patient_questions">Patient questions</p>
+                    <h1 class="page-title" id="assistant-title">
+                        <i class="fas fa-robot"></i>
+                        <span data-translate="ai_queries_title">AI Assistant for Queries</span>
+                    </h1>
+                    <p class="page-description" data-translate="ai_queries_description">Describe your health problem and I'll ask up to 6 targeted questions based on your specific condition - heart, stomach, head, breathing, or other concerns.</p>
+                    <div class="ai-status">
+                        <div class="ai-avatar"><i class="fas fa-robot"></i></div>
+                        <div class="ai-info">
+                            <h3 data-translate="query_assistant_active">Query Assistant Active</h3>
+                            <p data-translate="query_assistant_note">This conversation is separate from the clinical assessment.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="query-suggestions" aria-label="Common health concerns">
+                    <button type="button" data-query="I have chest pain and shortness of breath" data-translate="heart_problems">Heart Problems</button>
+                    <button type="button" data-query="I have stomach pain and nausea" data-translate="stomach_issues">Stomach Issues</button>
+                    <button type="button" data-query="I have severe headache and dizziness" data-translate="head_problems">Head Problems</button>
+                    <button type="button" data-query="I have cough and difficulty breathing" data-translate="breathing_issues">Breathing Issues</button>
+                    <button type="button" data-query="I have back pain and muscle ache" data-translate="pain_injury">Pain & Injury</button>
+                    <button type="button" data-query="I have fever and fatigue" data-translate="general_symptoms">General Symptoms</button>
+                </div>
+
+                <div class="chat-container">
+                    <div class="voice-indicator" id="chat-voice-indicator" aria-live="polite">
+                        <div class="voice-animation">
+                            <div class="wave"></div>
+                            <div class="wave"></div>
+                            <div class="wave"></div>
+                        </div>
+                        <span id="chat-voice-status">Listening... Speak now</span>
+                    </div>
+                    <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
+                    <div class="chat-input-container">
+                        <div class="chat-input-wrapper">
+                            <textarea id="chat-input" class="chat-input" placeholder="Type your question..." data-translate-placeholder="type_your_question" rows="2" maxlength="1000"></textarea>
+                            <div class="input-actions">
+                                <button class="btn-send" id="send-btn" onclick="sendQuery()" disabled title="Send question">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="assistant-disclaimer"><i class="fas fa-shield-alt"></i> <span data-translate="assistant_disclaimer">This assistant provides general information and does not replace a doctor. For emergencies, contact local emergency services.</span></p>
+            </section>
+        </div>
+    </main>
+
+    <script src="scripts/language.js"></script>
+    <script src="scripts/main.js"></script>
+    <script src="scripts/ai-assistant.js"></script>
+</body>
+</html>

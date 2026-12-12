@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Upload - Medikiosk</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/document-upload.css">
+    <link rel="stylesheet" href="styles/language.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- TEST NAVIGATION BUTTON -->
+    <div style="position: fixed; top: 10px; left: 10px; z-index: 9999; background: red; color: white; padding: 10px;">
+        <button onclick="testNavigation()" style="background: green; color: white; padding: 10px; border: none; cursor: pointer;">
+            TEST: Go to Clinical Assessment
+        </button>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <a href="index.html" class="logo-link">
+                        <div class="emblem" role="img" aria-label="Government Emblem"></div>
+                        <div class="logo-text">
+                            <h1>Medikiosk</h1>
+                            <p class="tagline" data-translate="document_upload">Document Upload</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="nav-actions">
+                    <button class="btn-icon" id="voice-toggle" title="Toggle Voice Guidance">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                    <button class="btn-icon" id="camera-toggle" title="Toggle Camera">
+                        <i class="fas fa-camera"></i>
+                    </button>
+                    <div class="language-selector">
+                        <select id="language">
+                            <option value="en">English</option>
+                            <option value="hi">हिंदी</option>
+                            <option value="ta">தமிழ்</option>
+                            <option value="te">తెలుగు</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
+        <div class="container">
+            <!-- Progress Indicator -->
+            <div class="progress-container">
+                <div class="progress">
+                    <div class="progress-bar" id="progress-bar" style="width: 40%"></div>
+                </div>
+                <p class="progress-text" id="progress-text" data-translate="step_4_of_10">Step 4 of 10</p>
+            </div>
+
+            <!-- Document Upload Section -->
+            <section class="upload-section">
+                <div class="section-header">
+                    <h1 class="page-title">
+                        <i class="fas fa-file-medical"></i>
+                        <span data-translate="upload_medical_documents">Upload Medical Documents</span>
+                    </h1>
+                    <p class="page-description" data-translate="upload_medical_documents_description">
+                        Upload your prescriptions, lab reports, and other medical documents for better assessment
+                    </p>
+                    <div class="voice-indicator" id="voice-indicator">
+                        <div class="voice-animation">
+                            <div class="wave"></div>
+                            <div class="wave"></div>
+                            <div class="wave"></div>
+                        </div>
+                        <span data-translate="listening_for_voice_commands">Listening for voice commands...</span>
+                    </div>
+                </div>
+
+                <!-- Document Type Selection -->
+                <div class="document-types">
+                    <h2 class="section-subtitle" data-translate="select_document_type">Select Document Type</h2>
+                    <div class="document-type-grid">
+                        <div class="document-type-card active" data-type="prescription" onclick="selectDocumentType('prescription')">
+                            <div class="type-icon">
+                                <i class="fas fa-prescription-bottle-alt"></i>
+                            </div>
+                            <h3 data-translate="prescriptions">Prescriptions</h3>
+                            <p data-translate="prescriptions_description">Previous doctor prescriptions and medication lists</p>
+                            <div class="type-badge" data-translate="most_common">Most Common</div>
+                        </div>
+
+                        <div class="document-type-card" data-type="lab-report" onclick="selectDocumentType('lab-report')">
+                            <div class="type-icon">
+                                <i class="fas fa-flask"></i>
+                            </div>
+                            <h3 data-translate="lab_reports">Lab Reports</h3>
+                            <p data-translate="lab_reports_description">Blood tests, urine tests, imaging results, pathology reports</p>
+                        </div>
+
+                        <div class="document-type-card" data-type="discharge-summary" onclick="selectDocumentType('discharge-summary')">
+                            <div class="type-icon">
+                                <i class="fas fa-file-medical-alt"></i>
+                            </div>
+                            <h3 data-translate="discharge_summary">Discharge Summary</h3>
+                            <p data-translate="discharge_summary_description">Hospital discharge summaries and treatment records</p>
+                        </div>
+
+                        <div class="document-type-card" data-type="other" onclick="selectDocumentType('other')">
+                            <div class="type-icon">
+                                <i class="fas fa-folder-open"></i>
+                            </div>
+                            <h3 data-translate="other_documents">Other Documents</h3>
+                            <p data-translate="other_documents_description">Insurance cards, referrals, and other medical documents</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload Area -->
+                <div class="upload-container">
+                    <div class="upload-methods">
+                        <h2 class="section-subtitle" data-translate="upload_methods">Upload Methods</h2>
+                        
+                        <!-- File Upload -->
+                        <div class="upload-method-card">
+                            <div class="upload-area" id="file-upload-area">
+                                <div class="upload-icon">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                </div>
+                                <h3 data-translate="upload_files">Upload Files</h3>
+                                <p data-translate="drag_drop_or_browse">Drag and drop files here or click to browse</p>
+                                <p class="upload-formats" data-translate="supported_formats">Supports: JPG, PNG, PDF, TIFF</p>
+                                <input type="file" id="file-input" multiple accept=".jpg,.jpeg,.png,.pdf,.tiff,.tif" hidden>
+                                <button class="btn btn-primary" id="choose-files-btn" type="button">
+                                    <i class="fas fa-upload"></i>
+                                    <span data-translate="choose_files">Choose Files</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Camera Capture -->
+                        <div class="upload-method-card">
+                            <div class="camera-area" id="camera-area">
+                                <div class="camera-preview" id="camera-preview">
+                                    <video id="video-preview" autoplay playsinline muted></video>
+                                    <canvas id="capture-canvas" hidden></canvas>
+                                </div>
+                                <div class="camera-controls">
+                                    <h3 data-translate="camera_capture">Camera Capture</h3>
+                                    <p data-translate="camera_capture_description">Take photos of your documents using the camera</p>
+                                    <div class="camera-buttons">
+                                        <button class="btn btn-secondary" id="start-camera" onclick="startCamera()">
+                                            <i class="fas fa-camera"></i>
+                                            <span data-translate="start_camera">Start Camera</span>
+                                        </button>
+                                        <button class="btn btn-primary" id="capture-photo" onclick="capturePhoto()" disabled>
+                                            <i class="fas fa-camera-retro"></i>
+                                            <span data-translate="capture_photo">Capture Photo</span>
+                                        </button>
+                                        <button class="btn btn-secondary" id="stop-camera" onclick="stopCamera()" disabled>
+                                            <i class="fas fa-stop"></i>
+                                            <span data-translate="stop_camera">Stop Camera</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upload Progress -->
+                    <div class="upload-progress" id="upload-progress" style="display: none;">
+                        <div class="progress-header">
+                            <h3 data-translate="processing_documents">Processing Documents</h3>
+                            <div class="progress-status" id="progress-status" data-translate="uploading">Uploading...</div>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" id="upload-progress-bar" style="width: 0%"></div>
+                        </div>
+                        <div class="progress-details" id="progress-details">
+                            <span data-translate="processing_documents_wait">Please wait while we process your documents...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Uploaded Documents -->
+                <div class="uploaded-documents" id="uploaded-documents" style="display: none;">
+                    <div class="documents-header">
+                        <h2 class="section-subtitle">
+                            <i class="fas fa-check-circle"></i>
+                            <span data-translate="uploaded_documents">Uploaded Documents</span>
+                        </h2>
+                        <div class="documents-count" id="documents-count" data-translate="no_documents_uploaded">0 documents uploaded</div>
+                    </div>
+                    <div class="documents-grid" id="documents-grid">
+                        <!-- Documents will be dynamically added here -->
+                    </div>
+                </div>
+
+                <!-- Document Processing Results -->
+                <div class="processing-results" id="processing-results" style="display: none;">
+                    <div class="results-header">
+                        <h2 class="section-subtitle">
+                            <i class="fas fa-brain"></i>
+                            <span data-translate="document_analysis_results">Document Analysis Results</span>
+                        </h2>
+                        <p class="results-description" data-translate="analysis_results_description">AI analysis of your uploaded documents</p>
+                    </div>
+                    <div class="results-content" id="results-content">
+                        <!-- Processing results will be displayed here -->
+                    </div>
+                    <div class="prescription-timeline" id="prescription-timeline" style="display: none;">
+                        <h3><i class="fas fa-timeline"></i> <span data-translate="prescription_timeline">Prescription Timeline</span></h3>
+                        <div class="timeline-list" id="timeline-list"></div>
+                    </div>
+                </div>
+
+                <!-- Lab Report Types -->
+                <div class="lab-report-types" id="lab-report-types" style="display: none;">
+                    <h3 data-translate="select_lab_report_type">Select Lab Report Type</h3>
+                    <div class="lab-types-grid">
+                        <div class="lab-type-item" data-type="blood-test">
+                            <i class="fas fa-tint"></i>
+                            <span data-translate="blood_tests">Blood Tests</span>
+                        </div>
+                        <div class="lab-type-item" data-type="urine-test">
+                            <i class="fas fa-vial"></i>
+                            <span data-translate="urine_tests">Urine Tests</span>
+                        </div>
+                        <div class="lab-type-item" data-type="x-ray">
+                            <i class="fas fa-x-ray"></i>
+                            <span data-translate="x_ray">X-Ray</span>
+                        </div>
+                        <div class="lab-type-item" data-type="mri">
+                            <i class="fas fa-brain"></i>
+                            <span data-translate="mri_scan">MRI Scan</span>
+                        </div>
+                        <div class="lab-type-item" data-type="ct-scan">
+                            <i class="fas fa-head-side-virus"></i>
+                            <span data-translate="ct_scan">CT Scan</span>
+                        </div>
+                        <div class="lab-type-item" data-type="ultrasound">
+                            <i class="fas fa-baby"></i>
+                            <span data-translate="ultrasound">Ultrasound</span>
+                        </div>
+                        <div class="lab-type-item" data-type="ecg">
+                            <i class="fas fa-heartbeat"></i>
+                            <span data-translate="ecg_ekg">ECG/EKG</span>
+                        </div>
+                        <div class="lab-type-item" data-type="biopsy">
+                            <i class="fas fa-microscope"></i>
+                            <span data-translate="biopsy_report">Biopsy Report</span>
+                        </div>
+                        <div class="lab-type-item" data-type="pathology">
+                            <i class="fas fa-dna"></i>
+                            <span data-translate="pathology_report">Pathology Report</span>
+                        </div>
+                        <div class="lab-type-item" data-type="allergy-test">
+                            <i class="fas fa-allergies"></i>
+                            <span data-translate="allergy_test">Allergy Test</span>
+                        </div>
+                        <div class="lab-type-item" data-type="hormone-test">
+                            <i class="fas fa-balance-scale"></i>
+                            <span data-translate="hormone_test">Hormone Test</span>
+                        </div>
+                        <div class="lab-type-item" data-type="genetic-test">
+                            <i class="fas fa-dna"></i>
+                            <span data-translate="genetic_test">Genetic Test</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="goBack()">
+                        <i class="fas fa-arrow-left"></i>
+                        <span data-translate="back">Back</span>
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="skipDocuments()">
+                        <i class="fas fa-forward"></i>
+                        <span data-translate="skip_for_now">Skip for Now</span>
+                    </button>
+                    <button type="button" class="btn btn-primary" id="continue-btn" onclick="goToClinicalAssessment()" disabled>
+                        <span data-translate="finish_report">Continue to Assessment</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Document Preview Modal -->
+    <div class="modal" id="document-preview-modal">
+        <div class="modal-overlay" onclick="closeDocumentPreview()"></div>
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h3 data-translate="document_preview">Document Preview</h3>
+                <div class="modal-actions">
+                    <button class="btn-icon" onclick="rotateDocument()" title="Rotate Document">
+                        <i class="fas fa-redo"></i>
+                    </button>
+                    <button class="btn-icon" onclick="deleteDocument()" title="Delete Document">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                    <button class="modal-close" onclick="closeDocumentPreview()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="document-preview-container">
+                    <img id="preview-image" src="" alt="Document Preview">
+                    <div class="ocr-results" id="ocr-results">
+                        <h4 data-translate="extracted_text">Extracted Text</h4>
+                        <div class="extracted-text" id="extracted-text">
+                            <span data-translate="processing_document">Processing document...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeDocumentPreview()">
+                    <span data-translate="close">Close</span>
+                </button>
+                <button class="btn btn-primary" onclick="processDocument()">
+                    <i class="fas fa-cogs"></i>
+                    <span data-translate="process_document">Process Document</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voice Instructions Modal -->
+    <div class="modal" id="voice-instructions-modal">
+        <div class="modal-overlay" onclick="closeVoiceInstructions()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 data-translate="voice_instructions_document_upload">Voice Instructions for Document Upload</h3>
+                <button class="modal-close" onclick="closeVoiceInstructions()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="voice-instructions-content">
+                    <div class="instruction-item">
+                        <h4><i class="fas fa-microphone"></i> Voice Commands</h4>
+                        <ul>
+                            <li>Say <strong>"Upload prescription"</strong> to select prescription documents</li>
+                            <li>Say <strong>"Upload lab report"</strong> to select lab reports</li>
+                            <li>Say <strong>"Start camera"</strong> to begin camera capture</li>
+                            <li>Say <strong>"Take photo"</strong> to capture a document</li>
+                            <li>Say <strong>"Continue"</strong> to proceed to next step</li>
+                            <li>Say <strong>"Skip"</strong> to skip document upload</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="instruction-item">
+                        <h4><i class="fas fa-camera"></i> Camera Tips</h4>
+                        <ul>
+                            <li>Ensure good lighting for clear photos</li>
+                            <li>Hold the camera steady and parallel to the document</li>
+                            <li>Make sure the entire document is visible in the frame</li>
+                            <li>Avoid shadows and glare on the document</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeVoiceInstructions()">
+                    <span data-translate="got_it">Got It</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-content">
+            <div class="spinner large"></div>
+            <p class="loading-text" id="loading-text" data-translate="processing_documents_loading">Processing documents...</p>
+        </div>
+    </div>
+
+    <!-- Emergency Contact -->
+    <div class="emergency-contact">
+        <button class="emergency-btn" onclick="showEmergencyInfo()">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span data-translate="emergency">Emergency</span>
+        </button>
+    </div>
+
+    <script src="scripts/language.js"></script>
+<script src="scripts/main.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="scripts/document-upload.js"></script>
+
+</body>
+</html>

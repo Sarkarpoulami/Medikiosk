@@ -1,0 +1,587 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Remarks - MediKiosk</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-bottom: 3px solid #4F63D2;
+        }
+        
+        .header h1 {
+            color: #4F63D2;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        .patient-info {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .patient-info h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .patient-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .detail-label {
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .detail-value {
+            color: #333;
+        }
+        
+        .remarks-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .card-header {
+            background: #4F63D2;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-header h3 {
+            margin: 0;
+            font-size: 1.2rem;
+        }
+        
+        .card-content {
+            padding: 20px;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 20px;
+        }
+
+        .report-selector {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .report-btn {
+            border: 1px solid #d1d5db;
+            background: #fff;
+            color: #333;
+            padding: 10px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .report-btn.active {
+            background: #4F63D2;
+            border-color: #4F63D2;
+            color: #fff;
+        }
+
+        .report-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .tab.active {
+            color: #4F63D2;
+            border-bottom-color: #4F63D2;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .clinical-section {
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .section-content {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #4F63D2;
+        }
+        
+        .prescription-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .prescription-item {
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .medicine-name {
+            font-weight: bold;
+            color: #333;
+            font-size: 1.1rem;
+        }
+        
+        .medicine-details {
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .no-remarks {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .no-remarks i {
+            font-size: 3rem;
+            color: #ccc;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: #4F63D2;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        
+        .navigation {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .date-info {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .patient-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                border-bottom: 1px solid #eee;
+                border-right: none;
+            }
+            
+            .tab.active {
+                border-bottom-color: #4F63D2;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>
+            <i class="fas fa-comment-medical"></i>
+            Doctor Remarks & Responses
+        </h1>
+    </div>
+    
+    <div class="container">
+        <div class="patient-info" id="patient-info">
+            <h2>Patient Information</h2>
+            <div class="patient-details" id="patient-details">
+                <!-- Patient details will be populated here -->
+            </div>
+        </div>
+        
+        <div class="remarks-card" id="remarks-card" style="display: none;">
+            <div class="card-header">
+                <i class="fas fa-user-md"></i>
+                <h3>Doctor Response</h3>
+            </div>
+            <div class="card-content">
+                <div class="report-selector" id="report-selector"></div>
+                <div class="date-info" id="response-date"></div>
+                
+                <div class="tabs">
+                    <div class="tab active" onclick="switchTab('clinical')">
+                        <i class="fas fa-notes-medical"></i> Clinical Notes
+                    </div>
+                    <div class="tab" onclick="switchTab('prescription')">
+                        <i class="fas fa-prescription-bottle-alt"></i> Prescriptions
+                    </div>
+                    <div class="tab" onclick="switchTab('timing')">
+                        <i class="fas fa-clock"></i> Follow-up
+                    </div>
+                    <div class="tab" onclick="switchTab('appointment')">
+                        <i class="fas fa-calendar-alt"></i> Appointments
+                    </div>
+                </div>
+                
+                <div class="tab-content active" id="clinical-content">
+                    <div class="clinical-section">
+                        <div class="section-title">Clinical Remarks</div>
+                        <div class="section-content" id="clinical-remarks"></div>
+                    </div>
+                    
+                    <div class="clinical-section">
+                        <div class="section-title">Diagnosis</div>
+                        <div class="section-content" id="diagnosis"></div>
+                    </div>
+                    
+                    <div class="clinical-section">
+                        <div class="section-title">Treatment Plan</div>
+                        <div class="section-content" id="treatment-plan"></div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="prescription-content">
+                    <ul class="prescription-list" id="prescription-list">
+                        <!-- Prescriptions will be populated here -->
+                    </ul>
+                </div>
+                
+                <div class="tab-content" id="timing-content">
+                    <div class="clinical-section">
+                        <div class="section-title">Follow-up Instructions</div>
+                        <div class="section-content" id="followup-timing"></div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="appointment-content">
+                    <div class="clinical-section">
+                        <div class="section-title">Next Appointment</div>
+                        <div class="section-content" id="next-appointment"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="no-remarks" id="no-remarks">
+            <i class="fas fa-comment-slash"></i>
+            <h3>No Doctor Remarks Available</h3>
+            <p>You haven\'t received any doctor responses yet. Please consult with a doctor first.</p>
+        </div>
+        
+        <div class="navigation">
+            <a href="patient-services.html" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Services
+            </a>
+            <button class="btn btn-primary" onclick="refreshRemarks()">
+                <i class="fas fa-refresh"></i> Refresh
+            </button>
+        </div>
+    </div>
+    
+    <script>
+        let currentPatient = null;
+        let patientReports = {};
+        let currentReportType = 'clinical';
+        
+        // Load patient session and doctor remarks
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPatientRemarks();
+        });
+        
+        function loadPatientRemarks() {
+            // Get current patient session
+            const patientSession = localStorage.getItem('medikiosk_patient_session') || localStorage.getItem('medikiosk_patient_data');
+            
+            if (!patientSession) {
+                showError('No patient session found. Please login again.');
+                return;
+            }
+            
+            currentPatient = JSON.parse(patientSession);
+            const aadharNumber = normalizeAadhar(currentPatient.aadharNumber || currentPatient.personalInfo?.aadharNumber);
+            
+            console.log('Loading remarks for Aadhar:', aadharNumber);
+            
+            // Display patient info
+            displayPatientInfo(currentPatient);
+            
+            // Load doctor remarks
+            const doctorRemarks = JSON.parse(localStorage.getItem('medikiosk_doctor_remarks') || '{}');
+            const patientRemarks = doctorRemarks[aadharNumber];
+            
+            if (patientRemarks) {
+                patientReports = normalizePatientReports(patientRemarks);
+                currentReportType = patientReports.clinical ? 'clinical' : 'ayush';
+                renderReportSelector();
+                displayDoctorRemarks(patientReports[currentReportType]);
+                document.getElementById('remarks-card').style.display = 'block';
+                document.getElementById('no-remarks').style.display = 'none';
+            } else {
+                patientReports = {};
+                document.getElementById('remarks-card').style.display = 'none';
+                document.getElementById('no-remarks').style.display = 'block';
+            }
+        }
+
+        function normalizePatientReports(remarks) {
+            if (remarks.clinical || remarks.ayush) {
+                return remarks;
+            }
+
+            return { clinical: remarks };
+        }
+
+        function renderReportSelector() {
+            const selector = document.getElementById('report-selector');
+            if (!selector) return;
+
+            selector.innerHTML = `
+                <button class="report-btn ${currentReportType === 'clinical' ? 'active' : ''}" ${patientReports.clinical ? '' : 'disabled'} onclick="switchReport('clinical')">
+                    <i class="fas fa-stethoscope"></i> Clinical Report
+                </button>
+                <button class="report-btn ${currentReportType === 'ayush' ? 'active' : ''}" ${patientReports.ayush ? '' : 'disabled'} onclick="switchReport('ayush')">
+                    <i class="fas fa-leaf"></i> AYUSH Mode Report
+                </button>
+            `;
+        }
+
+        function switchReport(type) {
+            if (!patientReports[type]) return;
+            currentReportType = type;
+            renderReportSelector();
+            displayDoctorRemarks(patientReports[type]);
+        }
+        
+        function displayPatientInfo(patient) {
+            const detailsContainer = document.getElementById('patient-details');
+            
+            detailsContainer.innerHTML = `
+                <div class="detail-item">
+                    <span class="detail-label">Name:</span>
+                    <span class="detail-value">${patient.patientName || patient.fullName || patient.personalInfo?.fullName || 'Patient'}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Aadhar Number:</span>
+                    <span class="detail-value">${formatAadhar(patient.aadharNumber || patient.personalInfo?.aadharNumber)}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Session Started:</span>
+                    <span class="detail-value">${formatDate(patient.sessionStart)}</span>
+                </div>
+            `;
+        }
+        
+        function displayDoctorRemarks(remarks) {
+            if (!remarks) return;
+            const responseRemarks = remarks.remarks || {};
+            const timing = remarks.timing || {};
+            const appointment = remarks.appointment || {};
+
+            // Display response date
+            document.getElementById('response-date').textContent = 
+                `Response Date: ${formatDateTime(remarks.responseDate)}`;
+            
+            // Clinical tab
+            document.getElementById('clinical-remarks').textContent = 
+                remarks.clinicalRemarks || responseRemarks.clinicalRemarks || 'No clinical remarks provided';
+            document.getElementById('diagnosis').textContent = 
+                remarks.diagnosis || responseRemarks.diagnosisStatus || 'No diagnosis provided';
+            document.getElementById('treatment-plan').textContent = 
+                remarks.treatmentPlan || responseRemarks.additionalNotes || 'No treatment plan provided';
+            
+            // Prescriptions tab
+            const prescriptionList = document.getElementById('prescription-list');
+            if (remarks.prescriptions && remarks.prescriptions.length > 0) {
+                prescriptionList.innerHTML = remarks.prescriptions.map(prescription => `
+                    <li class="prescription-item">
+                        <div class="medicine-name">${prescription.medicine || prescription.medicineName}</div>
+                        <div class="medicine-details">
+                            <strong>Dosage:</strong> ${prescription.dosage} | 
+                            <strong>Duration:</strong> ${prescription.duration} | 
+                            <strong>Instructions:</strong> ${prescription.instructions || prescription.frequency || 'As directed'}
+                        </div>
+                    </li>
+                `).join('');
+            } else {
+                prescriptionList.innerHTML = '<li class="prescription-item">No prescriptions provided</li>';
+            }
+            
+            // Follow-up tab
+            document.getElementById('followup-timing').textContent = 
+                remarks.followupTiming || formatFollowupTiming(timing) || 'No follow-up instructions provided';
+            
+            // Appointment tab
+            const nextAppointment = remarks.nextAppointment || (appointment.appointmentDate ? {
+                date: appointment.appointmentDate,
+                time: appointment.appointmentTime,
+                type: appointment.appointmentType,
+                notes: appointment.appointmentNotes
+            } : null);
+
+            document.getElementById('next-appointment').innerHTML = 
+                nextAppointment ? `
+                    <strong>Date:</strong> ${nextAppointment.date}<br>
+                    <strong>Time:</strong> ${nextAppointment.time || 'N/A'}<br>
+                    <strong>Type:</strong> ${nextAppointment.type || 'Consultation'}<br>
+                    <strong>Notes:</strong> ${nextAppointment.notes || 'None'}
+                ` : 'No appointment scheduled';
+        }
+        
+        function switchTab(tabName) {
+            // Remove active class from all tabs and contents
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Add active class to clicked tab and corresponding content
+            event.target.classList.add('active');
+            document.getElementById(tabName + '-content').classList.add('active');
+        }
+        
+        function refreshRemarks() {
+            loadPatientRemarks();
+            showNotification('Doctor remarks refreshed', 'info');
+        }
+        
+        function formatAadhar(aadhar) {
+            if (!aadhar) return 'N/A';
+            const clean = normalizeAadhar(aadhar);
+            return clean.replace(/(\d{4})(\d{4})(\d{4})/, '$1 $2 $3');
+        }
+
+        function normalizeAadhar(aadhar) {
+            return String(aadhar || '').replace(/\s/g, '');
+        }
+
+        function formatFollowupTiming(timing) {
+            const treatment = timing.treatmentDuration
+                ? `Treatment duration: ${timing.treatmentDuration} ${timing.durationUnit || ''}`
+                : '';
+            const review = timing.reviewDuration
+                ? `Review after: ${timing.reviewDuration} ${timing.reviewUnit || ''}`
+                : '';
+
+            return [treatment, review, timing.emergencyContact].filter(Boolean).join(' | ');
+        }
+        
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            return new Date(dateString).toLocaleDateString();
+        }
+        
+        function formatDateTime(dateString) {
+            if (!dateString) return 'N/A';
+            return new Date(dateString).toLocaleString();
+        }
+        
+        function showError(message) {
+            alert('Error: ' + message);
+            window.location.href = 'patient-services.html';
+        }
+        
+        function showNotification(message, type) {
+            // Simple notification
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'info' ? '#17a2b8' : '#28a745'};
+                color: white;
+                padding: 15px 20px;
+                border-radius: 5px;
+                z-index: 1000;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.remove(), 3000);
+        }
+        
+        console.log('Doctor remarks page loaded');
+    </script>
+</body>
+</html>

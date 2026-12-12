@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Aadhar Verification</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .primary { background: #007bff; color: white; }
+        .success { background: #28a745; color: white; }
+        .error { background: #dc3545; color: white; }
+        input {
+            padding: 10px;
+            margin: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        .result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .result.success { background: #d4edda; color: #155724; }
+        .result.error { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <h1>Aadhar Verification Test</h1>
+    
+    <div class="test-section">
+        <h2>Test 1: Basic Flow Test</h2>
+        <p>Click the button below to test the selection → aadhar verification flow:</p>
+        <button class="primary" onclick="testSelectionFlow()">Test Selection Flow</button>
+        <div id="flow-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 2: Manual Aadhar Verification</h2>
+        <p>Enter an Aadhar number to test verification:</p>
+        <input type="text" id="test-aadhar" placeholder="Enter 12-digit Aadhar" maxlength="14">
+        <br>
+        <button class="primary" onclick="testAadharVerification()">Test Verification</button>
+        <div id="verification-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 3: Known Test Cases</h2>
+        <p>Click to test with known Aadhar numbers:</p>
+        <button class="success" onclick="testKnownPatient('123456789012')">Test John Doe (123456789012)</button>
+        <button class="success" onclick="testKnownPatient('987654321098')">Test Jane Smith (987654321098)</button>
+        <button class="error" onclick="testKnownPatient('111111111111')">Test Unknown Patient</button>
+        <div id="known-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 4: JavaScript Console</h2>
+        <p>Open browser developer tools (F12) to see detailed logs during testing.</p>
+        <button class="primary" onclick="showDebugInfo()">Show Debug Info</button>
+        <div id="debug-result"></div>
+    </div>
+
+    <script>
+        // Test functions
+        function testSelectionFlow() {
+            const result = document.getElementById('flow-result');
+            result.innerHTML = '<p>Testing selection flow...</p>';
+            
+            try {
+                // Simulate clicking patient selection
+                console.log('Testing patient selection flow');
+                
+                // Check if we can navigate to aadhar verification
+                setTimeout(() => {
+                    window.location.href = 'selection.html';
+                }, 1000);
+                
+                result.innerHTML = '<p class="result success">Redirecting to selection page...</p>';
+            } catch (error) {
+                console.error('Selection flow test error:', error);
+                result.innerHTML = `<p class="result error">Error: ${error.message}</p>`;
+            }
+        }
+
+        function testAadharVerification() {
+            const aadhar = document.getElementById('test-aadhar').value.replace(/\s/g, '');
+            const result = document.getElementById('verification-result');
+            
+            if (!aadhar || aadhar.length !== 12 || !/^\d{12}$/.test(aadhar)) {
+                result.innerHTML = '<p class="result error">Please enter a valid 12-digit Aadhar number</p>';
+                return;
+            }
+            
+            result.innerHTML = '<p>Verifying...</p>';
+            
+            // Simulate the verification logic
+            const testResult = simulateVerification(aadhar);
+            
+            setTimeout(() => {
+                if (testResult.found) {
+                    result.innerHTML = `
+                        <p class="result success">Patient Found!</p>
+                        <p><strong>Name:</strong> ${testResult.patient.fullName}</p>
+                        <p><strong>Phone:</strong> ${testResult.patient.phoneNumber}</p>
+                        <p>Would redirect to patient-dashboard.html</p>
+                    `;
+                } else {
+                    result.innerHTML = `
+                        <p class="result error">Patient Not Found</p>
+                        <p>Would redirect to patient-registration.html with pre-filled Aadhar</p>
+                    `;
+                }
+            }, 1500);
+        }
+
+        function testKnownPatient(aadhar) {
+            document.getElementById('test-aadhar').value = aadhar;
+            testAadharVerification();
+        }
+
+        function showDebugInfo() {
+            const result = document.getElementById('debug-result');
+            
+            const info = {
+                'Current URL': window.location.href,
+                'localStorage': Object.keys(localStorage).filter(k => k.startsWith('medikiosk')),
+                'Browser': navigator.userAgent,
+                'Local Storage Items': {}
+            };
+            
+            // Get all medikiosk localStorage items
+            Object.keys(localStorage).forEach(key => {
+                if (key.startsWith('medikiosk')) {
+                    info['Local Storage Items'][key] = localStorage.getItem(key);
+                }
+            });
+            
+            result.innerHTML = `<pre>${JSON.stringify(info, null, 2)}</pre>`;
+            console.log('Debug info:', info);
+        }
+
+        function simulateVerification(aadharNumber) {
+            // Sample database - same as in aadhar-verification.js
+            const doctorDatabase = [
+                {
+                    aadharNumber: '123456789012',
+                    fullName: 'John Doe',
+                    phoneNumber: '9876543210',
+                    email: 'john.doe@email.com',
+                    age: 35,
+                    gender: 'Male',
+                    bloodGroup: 'O+',
+                    bp: '120/80',
+                    weight: '75'
+                },
+                {
+                    aadharNumber: '987654321098',
+                    fullName: 'Jane Smith',
+                    phoneNumber: '9123456789',
+                    email: 'jane.smith@email.com',
+                    age: 28,
+                    gender: 'Female',
+                    bloodGroup: 'A+',
+                    bp: '110/70',
+                    weight: '65'
+                }
+            ];
+            
+            const patient = doctorDatabase.find(p => p.aadharNumber === aadharNumber);
+            
+            if (patient) {
+                return { found: true, patient: patient };
+            }
+            
+            return { found: false };
+        }
+
+        // Format Aadhar input
+        document.getElementById('test-aadhar').addEventListener('input', function() {
+            let value = this.value.replace(/\D/g, '');
+            if (value.length > 12) value = value.slice(0, 12);
+            
+            // Format as XXXX XXXX XXXX
+            if (value.length > 8) {
+                this.value = value.replace(/(\d{4})(\d{4})(\d{4})/, '$1 $2 $3');
+            } else if (value.length > 4) {
+                this.value = value.replace(/(\d{4})(\d{4})/, '$1 $2');
+            } else {
+                this.value = value;
+            }
+        });
+
+        console.log('Aadhar verification test page loaded');
+    </script>
+</body>
+</html>

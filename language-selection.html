@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Language - Medikiosk</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .language-container {
+            max-width: 1000px;
+            margin: 4rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+
+        .language-title {
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+            font-size: 2.5rem;
+        }
+
+        .language-subtitle {
+            margin-bottom: 3rem;
+            color: #666;
+            font-size: 1.2rem;
+        }
+
+        .language-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .language-card {
+            padding: 1.5rem;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #fafafa;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .language-card:hover {
+            border-color: var(--primary-color);
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-5px);
+        }
+
+        .language-card .native-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .language-card .english-name {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .language-card.selected {
+            border-color: var(--primary-color);
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-5px);
+        }
+
+        .language-continue {
+            margin-top: 2rem;
+            min-width: 220px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            box-shadow: var(--shadow-lg);
+            padding: 1rem 0;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .emblem {
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .logo-text h1 {
+            color: white;
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        .logo-text .tagline {
+            color: rgba(255, 255, 255, 0.8);
+            margin: 0;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <div class="emblem" role="img" aria-label="Government Emblem">🏛️</div>
+                    <div class="logo-text">
+                        <h1>Medikiosk</h1>
+                        <p class="tagline">Digital Health Services</p>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="language-container">
+        <h1 class="language-title">Select Your Language</h1>
+        <p class="language-subtitle">Choose a language for voice guidance and text display</p>
+        <div class="language-grid" id="language-grid"></div>
+        <button type="button" class="btn btn-primary language-continue" id="language-continue" disabled>
+            <i class="fas fa-arrow-right"></i>
+            Continue
+        </button>
+    </main>
+
+    <script src="scripts/language.js"></script>
+    <script src="scripts/main.js"></script>
+    <script>
+        const extendedLanguages = {
+            en: { name: 'English', nativeName: 'English', voice: 'en-IN' },
+            hi: { name: 'Hindi', nativeName: 'हिन्दी', voice: 'hi-IN' },
+            ta: { name: 'Tamil', nativeName: 'தமிழ்', voice: 'ta-IN' },
+            te: { name: 'Telugu', nativeName: 'తెలుగు', voice: 'te-IN' },
+            bn: { name: 'Bengali', nativeName: 'বাংলা', voice: 'bn-IN' },
+            mr: { name: 'Marathi', nativeName: 'मराठी', voice: 'mr-IN' },
+            gu: { name: 'Gujarati', nativeName: 'ગુજરાતી', voice: 'gu-IN' },
+            kn: { name: 'Kannada', nativeName: 'ಕನ್ನಡ', voice: 'kn-IN' },
+            ml: { name: 'Malayalam', nativeName: 'മലയാളം', voice: 'ml-IN' },
+            pa: { name: 'Punjabi', nativeName: 'ਪੰਜਾਬੀ', voice: 'pa-IN' },
+            or: { name: 'Odia', nativeName: 'ଓଡ଼ିଆ', voice: 'or-IN' }
+        };
+
+        if (window.LanguageManager) {
+            window.LanguageManager.supportedLanguages = extendedLanguages;
+        }
+
+        const grid = document.getElementById('language-grid');
+        const continueButton = document.getElementById('language-continue');
+        let selectedLanguage = null;
+
+        Object.entries(extendedLanguages).forEach(([code, language]) => {
+            const card = document.createElement('div');
+            card.className = 'language-card';
+            card.setAttribute('role', 'button');
+            card.setAttribute('tabindex', '0');
+            card.innerHTML = `<div class="native-name">${language.nativeName}</div><div class="english-name">${language.name}</div>`;
+            card.addEventListener('click', () => selectLanguage(code, card));
+            card.addEventListener('keydown', event => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    selectLanguage(code, card);
+                }
+            });
+            grid.appendChild(card);
+        });
+
+        function selectLanguage(code, card) {
+            selectedLanguage = code;
+            document.querySelectorAll('.language-card').forEach(languageCard => {
+                languageCard.classList.remove('selected');
+            });
+            card.classList.add('selected');
+            continueButton.disabled = false;
+            window.LanguageManager?.setLanguage(code);
+            if (window.Medikiosk) window.Medikiosk.voiceEnabled = true;
+            localStorage.setItem('medikiosk_voice_enabled', 'true');
+        }
+
+        continueButton.addEventListener('click', () => {
+            if (selectedLanguage) window.location.href = 'selection.html';
+        });
+    </script>
+</body>
+</html>

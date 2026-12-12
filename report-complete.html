@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Updated - Medikiosk</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/report-complete.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-container">
+                <a class="logo-link" href="index.html">
+                    <div class="emblem" role="img" aria-label="Government Emblem"></div>
+                    <div class="logo-text"><h1>Medikiosk</h1><p class="tagline">Report Maintenance</p></div>
+                </a>
+            </div>
+        </nav>
+    </header>
+    <main class="main-content">
+        <section class="completion-panel" aria-labelledby="report-title">
+            <div class="completion-icon"><i class="fas fa-check"></i></div>
+            <p class="eyebrow">Report maintenance</p>
+            <h1 id="report-title">Your medical report is updated</h1>
+            <p id="report-summary">Your uploaded documents and extracted information have been saved.</p>
+            <div class="completion-actions" style="display: none;">
+            </div>
+            <p id="redirect-message" style="margin-top: 20px; color: #6b7280; font-size: 0.9rem;">
+                Redirecting to your dashboard...
+            </p>
+        </section>
+    </main>
+    <script src="scripts/main.js"></script>
+    <script src="scripts/report-complete.js"></script>
+</body>
+</html>

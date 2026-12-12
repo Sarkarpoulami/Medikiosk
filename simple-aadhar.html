@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Aadhar Verification</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin: 20px 0;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            text-align: center;
+            font-family: monospace;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .patient-info {
+            margin-top: 15px;
+        }
+        .patient-info p {
+            margin: 5px 0;
+        }
+        .navigation {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .nav-button {
+            display: inline-block;
+            padding: 10px 20px;
+            margin: 5px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 3px;
+        }
+        .nav-button:hover {
+            background: #545b62;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏥 Aadhar Verification</h1>
+        
+        <div class="form-group">
+            <label for="aadharNumber">Enter your Aadhar Number:</label>
+            <input 
+                type="text" 
+                id="aadharNumber" 
+                placeholder="XXXX XXXX XXXX"
+                maxlength="14"
+            >
+            <small style="color: #666;">Enter your 12-digit Aadhar number</small>
+        </div>
+
+        <button id="verifyButton" onclick="verifyAadhar()" disabled>
+            🔍 Verify & Continue
+        </button>
+
+        <div id="result"></div>
+
+        <div class="navigation">
+            <a href="selection.html" class="nav-button">← Back to Selection</a>
+            <a href="index.html" class="nav-button">🏠 Home</a>
+        </div>
+    </div>
+
+    <script>
+        // Format Aadhar input
+        document.getElementById('aadharNumber').addEventListener('input', function() {
+            let value = this.value.replace(/\D/g, '');
+            if (value.length > 12) value = value.slice(0, 12);
+            
+            // Format as XXXX XXXX XXXX
+            if (value.length > 8) {
+                this.value = value.replace(/(\d{4})(\d{4})(\d{4})/, '$1 $2 $3');
+            } else if (value.length > 4) {
+                this.value = value.replace(/(\d{4})(\d{4})/, '$1 $2');
+            } else {
+                this.value = value;
+            }
+
+            // Enable/disable button
+            const button = document.getElementById('verifyButton');
+            const cleanValue = value.replace(/\s/g, '');
+            button.disabled = cleanValue.length !== 12;
+        });
+
+        function verifyAadhar() {
+            const input = document.getElementById('aadharNumber');
+            const aadharNumber = input.value.replace(/\s/g, '');
+            const resultDiv = document.getElementById('result');
+
+            // Validate
+            if (aadharNumber.length !== 12 || !/^\d{12}$/.test(aadharNumber)) {
+                showResult('Please enter a valid 12-digit Aadhar number', 'error');
+                return;
+            }
+
+            // Show loading
+            showResult('🔍 Verifying Aadhar number...', 'info');
+            
+            // Simulate verification delay
+            setTimeout(() => {
+                // Check against real patient data stored in localStorage
+                console.log('Checking Aadhar number:', aadharNumber);
+                
+                let patient = null;
+                
+                try {
+                    // Get the patient queue (all registered patients)
+                    const queueStr = localStorage.getItem('medikiosk_patient_queue');
+                    console.log('Patient queue from localStorage:', queueStr);
+                    
+                    if (queueStr) {
+                        const patientQueue = JSON.parse(queueStr);
+                        console.log('Parsed patient queue:', patientQueue);
+                        
+                        // Find patient by Aadhar number
+                        patient = patientQueue.find(p => {
+                            const storedAadhar = p.aadharNumber ? p.aadharNumber.replace(/\s/g, '') : '';
+                            return storedAadhar === aadharNumber;
+                        });
+                        
+                        console.log('Found patient:', patient);
+                    }
+                    
+                    // Also check if there's a current patient data (from recent registration)
+                    if (!patient) {
+                        const currentPatientStr = localStorage.getItem('medikiosk_patient_data');
+                        if (currentPatientStr) {
+                            const currentPatient = JSON.parse(currentPatientStr);
+                            const currentAadhar = currentPatient.aadharNumber ? currentPatient.aadharNumber.replace(/\s/g, '') : '';
+                            
+                            if (currentAadhar === aadharNumber) {
+                                console.log('Found in current patient data:', currentPatient);
+                                patient = currentPatient;
+                            }
+                        }
+                    }
+                    
+                } catch (error) {
+                    console.error('Error checking patient database:', error);
+                }
+                
+                if (patient) {
+                    showPatientFound(patient);
+                } else {
+                    showPatientNotFound();
+                }
+            }, 1500);
+        }
+
+        function showPatientFound(patient) {
+            const html = `
+                <div class="result success">
+                    <h3>✅ Patient Found!</h3>
+                    <div class="patient-info">
+                        <p><strong>Name:</strong> ${patient.fullName}</p>
+                        <p><strong>Phone:</strong> ${patient.phoneNumber}</p>
+                        <p><strong>Age:</strong> ${patient.age} years</p>
+                        <p><strong>Blood Group:</strong> ${patient.bloodGroup}</p>
+                        <p><strong>BP:</strong> ${patient.bp}</p>
+                        <p><strong>Weight:</strong> ${patient.weight} kg</p>
+                    </div>
+                    <p><strong>✨ You will be redirected to Patient Dashboard...</strong></p>
+                </div>
+            `;
+            
+            document.getElementById('result').innerHTML = html;
+            
+            // Save data and redirect
+            setTimeout(() => {
+                localStorage.setItem('medikiosk_existing_patient', 'true');
+                localStorage.setItem('medikiosk_patient_data', JSON.stringify(patient));
+                console.log('Redirecting to patient-services.html');
+                window.location.href = 'patient-services.html';
+            }, 3000);
+        }
+
+        function showPatientNotFound() {
+            const aadharNumber = document.getElementById('aadharNumber').value.replace(/\s/g, '');
+            
+            const html = `
+                <div class="result error">
+                    <h3>❌ New Patient</h3>
+                    <p>Your Aadhar number is not found in our existing records.</p>
+                    <p><strong>📝 You will proceed with registration...</strong></p>
+                </div>
+            `;
+            
+            document.getElementById('result').innerHTML = html;
+            
+            // Save Aadhar and redirect
+            setTimeout(() => {
+                localStorage.setItem('medikiosk_verified_aadhar', aadharNumber);
+                localStorage.removeItem('medikiosk_existing_patient');
+                console.log('Redirecting to patient-registration.html');
+                window.location.href = 'patient-registration.html';
+            }, 2500);
+        }
+
+        function showResult(message, type) {
+            const html = `<div class="result ${type}">${message}</div>`;
+            document.getElementById('result').innerHTML = html;
+        }
+
+        // Allow Enter key to verify
+        document.getElementById('aadharNumber').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !document.getElementById('verifyButton').disabled) {
+                verifyAadhar();
+            }
+        });
+
+        console.log('Simple Aadhar verification loaded');
+    </script>
+</body>
+</html>

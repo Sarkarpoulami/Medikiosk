@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language Demo - Medikiosk</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/language.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .demo-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .demo-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 1rem;
+        }
+        
+        .demo-section {
+            margin: 2rem 0;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .demo-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+        }
+        
+        .demo-button {
+            padding: 0.5rem 1rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .demo-button:hover {
+            background: var(--primary-dark);
+        }
+        
+        .language-indicator {
+            background: var(--success-color);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            display: inline-block;
+            margin-left: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <div class="logo-text">
+                        <h1 data-translate="medikiosk_title">Medikiosk</h1>
+                        <p class="tagline" data-translate="digital_health_services">Digital Health Services</p>
+                    </div>
+                </div>
+                <div class="nav-links">
+                    <!-- Language selector will be added here -->
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="demo-container">
+        <div class="demo-header">
+            <h1 data-translate="language_demo_title">Multi-Language Demo</h1>
+            <p data-translate="current_language_label">Current Language:</p>
+            <span id="current-lang-display" class="language-indicator">English</span>
+        </div>
+
+        <div class="demo-section">
+            <h2 data-translate="basic_translations">Basic Translations</h2>
+            <p><strong data-translate="welcome">Welcome:</strong> <span data-translate="welcome_message">Welcome to India's Premier Digital Healthcare Platform</span></p>
+            <p><strong data-translate="get_started">Get Started:</strong> <span data-translate="get_started">Get Started</span></p>
+            <p><strong data-translate="our_services">Our Services:</strong> <span data-translate="our_services">Our Services</span></p>
+            <p><strong data-translate="patient_registration">Patient Registration:</strong> <span data-translate="patient_registration">Patient Registration</span></p>
+        </div>
+
+        <div class="demo-section">
+            <h2 data-translate="voice_demo">Voice Demo</h2>
+            <p data-translate="voice_demo_description">Click the buttons below to hear text-to-speech in different languages:</p>
+            <div class="demo-buttons">
+                <button class="demo-button" onclick="testVoice('welcome_message')">
+                    <i class="fas fa-volume-up"></i> <span data-translate="speak_welcome">Speak Welcome</span>
+                </button>
+                <button class="demo-button" onclick="testVoice('get_started')">
+                    <i class="fas fa-volume-up"></i> <span data-translate="speak_get_started">Speak Get Started</span>
+                </button>
+                <button class="demo-button" onclick="testVoice('our_services')">
+                    <i class="fas fa-volume-up"></i> <span data-translate="speak_services">Speak Services</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2 data-translate="language_info">Language Information</h2>
+            <div id="language-info">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2 data-translate="quick_test">Quick Language Test</h2>
+            <div class="demo-buttons">
+                <button class="demo-button" onclick="switchLanguage('en')">English</button>
+                <button class="demo-button" onclick="switchLanguage('hi')">हिन्दी</button>
+                <button class="demo-button" onclick="switchLanguage('ta')">தமிழ்</button>
+                <button class="demo-button" onclick="switchLanguage('te')">తెలుగు</button>
+                <button class="demo-button" onclick="switchLanguage('bn')">বাংলা</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts/language.js"></script>
+    <script src="scripts/main.js"></script>
+    <script>
+        // Demo-specific functions
+        function testVoice(messageKey) {
+            if (window.LanguageManager) {
+                const text = window.LanguageManager.translate(messageKey);
+                speak(text);
+            } else {
+                speak(messageKey);
+            }
+        }
+        
+        function switchLanguage(langCode) {
+            if (window.LanguageManager) {
+                window.LanguageManager.setLanguage(langCode);
+                updateLanguageInfo();
+            }
+        }
+        
+        function updateLanguageInfo() {
+            const currentLang = window.LanguageManager.getCurrentLanguage();
+            const langInfo = window.LanguageManager.getSupportedLanguages()[currentLang];
+            
+            document.getElementById('current-lang-display').textContent = langInfo.nativeName;
+            
+            const infoDiv = document.getElementById('language-info');
+            infoDiv.innerHTML = `
+                <p><strong>Current Language Code:</strong> ${currentLang}</p>
+                <p><strong>Language Name:</strong> ${langInfo.name}</p>
+                <p><strong>Native Name:</strong> ${langInfo.nativeName}</p>
+                <p><strong>Voice Language:</strong> ${langInfo.voice}</p>
+            `;
+        }
+        
+        // Initialize demo
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                updateLanguageInfo();
+                
+                // Test voice on page load
+                if (window.LanguageManager) {
+                    const welcomeText = window.LanguageManager.translate('welcome_message');
+                    speak(welcomeText);
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

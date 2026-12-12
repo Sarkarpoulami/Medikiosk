@@ -1,0 +1,13 @@
+{
+  "name": "medikiosk",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Medikiosk clinical intake assistant",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {}
+}

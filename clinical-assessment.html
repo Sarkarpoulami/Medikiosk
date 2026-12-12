@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical Assessment - Medikiosk</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/language.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background: #f4f7fb;
+            color: #1f2937;
+            font-family: Inter, sans-serif;
+        }
+
+        .clinical-container {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .clinical-header {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 22px;
+            margin-bottom: 18px;
+        }
+
+        .clinical-header h1 {
+            align-items: center;
+            display: flex;
+            gap: 10px;
+            font-size: 1.65rem;
+            margin: 0 0 6px;
+        }
+
+        .clinical-header p {
+            color: #6b7280;
+            margin: 0;
+        }
+
+        .clinical-section {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            margin: 14px 0;
+            padding: 20px;
+        }
+
+        .section-title {
+            align-items: center;
+            color: #111827;
+            display: flex;
+            font-size: 1.15rem;
+            font-weight: 700;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .timeline-list {
+            border-left: 3px solid #4f63d2;
+            display: grid;
+            gap: 14px;
+            padding-left: 18px;
+        }
+
+        .timeline-item {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 14px;
+            position: relative;
+        }
+
+        .timeline-item::before {
+            background: #4f63d2;
+            border-radius: 50%;
+            content: "";
+            height: 10px;
+            left: -25px;
+            position: absolute;
+            top: 18px;
+            width: 10px;
+        }
+
+        .timeline-date {
+            color: #4f63d2;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .timeline-diagnosis {
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .muted {
+            color: #6b7280;
+            font-size: 0.92rem;
+        }
+
+        .family-remarks-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            padding: 20px;
+        }
+
+        .family-remarks-card h3 {
+            margin: 0 0 8px;
+        }
+
+        .family-remarks-help,
+        .family-remarks-empty {
+            color: #6b7280;
+            font-size: 0.92rem;
+            margin-bottom: 12px;
+        }
+
+        .family-remarks-card textarea {
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-family: inherit;
+            margin-bottom: 12px;
+            padding: 12px;
+            width: 100%;
+        }
+
+        .family-remark-item {
+            background: #fff7ed;
+            border-left: 4px solid #f59e0b;
+            border-radius: 6px;
+            margin-top: 12px;
+            padding: 12px;
+        }
+
+        .family-remark-meta {
+            color: #92400e;
+            display: flex;
+            flex-wrap: wrap;
+            font-size: 0.82rem;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .simple-list {
+            display: grid;
+            gap: 8px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .simple-list li {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 10px 12px;
+        }
+
+        .medicine-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .medicine-item {
+            background: #f9fafb;
+            border-left: 4px solid #4f63d2;
+            border-radius: 6px;
+            padding: 11px 12px;
+        }
+
+        .medicine-date {
+            color: #6b7280;
+            display: block;
+            font-size: 0.85rem;
+            margin-top: 3px;
+        }
+
+        .summary-box {
+            background: #eef7ee;
+            border: 1px solid #cae8ca;
+            border-radius: 8px;
+            line-height: 1.6;
+            padding: 16px;
+        }
+
+        .assessment-box {
+            background: #fff8e6;
+            border: 1px solid #f3d58b;
+            border-radius: 8px;
+            line-height: 1.6;
+            padding: 16px;
+        }
+
+        .no-data {
+            background: #ffffff;
+            border: 2px dashed #d1d5db;
+            border-radius: 8px;
+            color: #6b7280;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 24px 0;
+        }
+
+        .btn {
+            align-items: center;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            gap: 8px;
+            padding: 12px 18px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: #4f63d2;
+            color: #ffffff;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+    <main class="clinical-container">
+        <header class="clinical-header">
+            <div style="display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap;">
+                <div>
+                    <h1><i class="fas fa-clipboard-check"></i> <span data-translate="clinical_assessment">Clinical Assessment</span></h1>
+                    <p data-translate="clinical_document_subtitle">Timeline and summary from uploaded documents</p>
+                </div>
+                <div class="language-selector">
+                    <select id="language"></select>
+                </div>
+            </div>
+        </header>
+
+        <div id="family-remarks-panel" hidden></div>
+
+        <div id="clinical-content"></div>
+
+        <div class="action-buttons">
+            <a href="document-upload.html" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> <span data-translate="back_to_upload">Back to Upload</span>
+            </a>
+            <a href="patient-services.html" class="btn btn-primary">
+                <i class="fas fa-home"></i> <span data-translate="patient_services">Patient Services</span>
+            </a>
+        </div>
+    </main>
+
+    <script src="scripts/language.js"></script>
+    <script src="scripts/main.js"></script>
+    <script src="scripts/medikiosk-data.js"></script>
+    <script src="scripts/family-remarks.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const remarksPanel = document.getElementById('family-remarks-panel');
+            if (remarksPanel && window.FamilyRemarks && FamilyRemarks.isFamilySession()) {
+                FamilyRemarks.initPanel(remarksPanel, { canEdit: true });
+            }
+
+            const assessment = loadDocumentAssessment();
+            if (!assessment || !assessment.timeline.length) {
+                showNoDataMessage();
+                return;
+            }
+
+            renderClinicalAssessment(assessment);
+            saveAssessmentForDoctor(assessment);
+        });
+
+        function loadDocumentAssessment() {
+            const storedAssessment = readJson('medikiosk_prescription_demo');
+            if (storedAssessment?.timeline?.length) {
+                return normalizeAssessment(storedAssessment);
+            }
+
+            const storedTimeline = readJson('medikiosk_uploaded_document_timeline');
+            if (Array.isArray(storedTimeline) && storedTimeline.length) {
+                return normalizeAssessment({ timeline: storedTimeline });
+            }
+
+            const patient = readJson('medikiosk_patient_data') || {};
+            if (patient.clinicalAssessment?.timeline?.length) {
+                return normalizeAssessment(patient.clinicalAssessment);
+            }
+
+            const documents = Array.isArray(patient.uploadedDocuments) ? patient.uploadedDocuments : [];
+            const timeline = documents
+                .filter(doc => doc.status === 'completed' || doc.processedData)
+                .map(doc => {
+                    const data = doc.processedData || {};
+                    return {
+                        documentName: doc.name,
+                        documentType: data.documentType || doc.type || 'medical document',
+                        date: data.date || new Date(doc.uploadedAt || doc.lastModified || Date.now()).toLocaleDateString('en-GB'),
+                        diagnosis: data.diagnosis || 'Under review',
+                        chiefComplaints: data.chiefComplaints || [],
+                        clinicalFindings: data.clinicalFindings || data.conditions || [],
+                        medicines: data.extractedMedicines || data.medicines || [],
+                        advice: data.advice || [],
+                        summary: data.summary || `${doc.name} uploaded for doctor review`
+                    };
+                });
+
+            return normalizeAssessment({ timeline });
+        }
+
+        function normalizeAssessment(source) {
+            const timeline = (source.timeline || [])
+                .map(item => ({
+                    documentName: item.documentName || item.name || 'Uploaded document',
+                    documentType: item.documentType || item.type || 'medical document',
+                    date: item.date || 'Date not mentioned',
+                    diagnosis: item.diagnosis || 'Under review',
+                    chiefComplaints: item.chiefComplaints || [],
+                    clinicalFindings: item.clinicalFindings || [],
+                    medicines: item.medicines || item.extractedMedicines || [],
+                    advice: item.advice || [],
+                    summary: item.summary || ''
+                }))
+                .sort((a, b) => getDateValue(a.date) - getDateValue(b.date));
+
+            const clinicalFindings = uniqueList(timeline.flatMap(item => [
+                ...item.chiefComplaints,
+                ...item.clinicalFindings
+            ]));
+            const medicines = timeline.flatMap(item => item.medicines.map(medicine => ({
+                medicine,
+                date: item.date,
+                documentName: item.documentName
+            })));
+            const diagnoses = uniqueList(timeline.map(item => item.diagnosis).filter(item => item !== 'Under review'));
+            const first = timeline[0];
+            const latest = timeline[timeline.length - 1];
+
+            return {
+                ...source,
+                timeline,
+                clinicalFindings,
+                extractedMedicines: medicines,
+                diagnosis: diagnoses.join(', ') || 'Under review',
+                summary: source.summary || `Reviewed ${timeline.length} uploaded document${timeline.length === 1 ? '' : 's'}${first && latest ? ` from ${first.date} to ${latest.date}` : ''}. Main recorded issues: ${clinicalFindings.slice(0, 5).join(', ') || 'not clearly documented'}.`,
+                clinicalAssessment: source.clinicalAssessment || `Doctor review is advised for the latest record (${latest?.date || 'date not mentioned'}, ${latest?.diagnosis || 'under review'}), medication continuity, and symptom progression across uploaded documents.`,
+                completedAt: source.completedAt || new Date().toISOString(),
+                prescriptionType: source.prescriptionType || (timeline.length > 1 ? 'multiple-documents' : 'uploaded-document'),
+                redFlags: source.redFlags || []
+            };
+        }
+
+        function renderClinicalAssessment(assessment) {
+            const content = document.getElementById('clinical-content');
+            content.innerHTML = `
+                <section class="clinical-section">
+                    <div class="section-title"><i class="fas fa-timeline"></i> <span data-translate="uploaded_document_timeline">Uploaded Document Timeline</span></div>
+                    <div class="timeline-list">
+                        ${assessment.timeline.map(renderTimelineItem).join('')}
+                    </div>
+                </section>
+
+                <section class="clinical-section">
+                    <div class="section-title"><i class="fas fa-stethoscope"></i> <span data-translate="clinical_findings">Clinical Findings</span></div>
+                    ${renderList(assessment.clinicalFindings, 'No clinical findings were clearly extracted.')}
+                </section>
+
+                <section class="clinical-section">
+                    <div class="section-title"><i class="fas fa-pills"></i> <span data-translate="medicines_with_date">Medicines With Date</span></div>
+                    ${renderMedicines(assessment.extractedMedicines)}
+                </section>
+
+                <section class="clinical-section">
+                    <div class="section-title"><i class="fas fa-file-medical-alt"></i> <span data-translate="summary">Summary</span></div>
+                    <div class="summary-box">${escapeHtml(assessment.summary)}</div>
+                </section>
+
+                <section class="clinical-section">
+                    <div class="section-title"><i class="fas fa-user-md"></i> <span data-translate="clinical_assessment">Clinical Assessment</span></div>
+                    <div class="assessment-box">${escapeHtml(assessment.clinicalAssessment)}</div>
+                </section>
+            `;
+            window.LanguageManager?.updatePageText();
+        }
+
+        function renderTimelineItem(item) {
+            return `
+                <article class="timeline-item">
+                    <div class="timeline-date">${escapeHtml(item.date)}</div>
+                    <div class="timeline-diagnosis">${escapeHtml(item.diagnosis)}</div>
+                    <div class="muted">${escapeHtml(item.documentName)} - ${escapeHtml(formatDocumentType(item.documentType))}</div>
+                    ${item.summary ? `<p>${escapeHtml(item.summary)}</p>` : ''}
+                </article>
+            `;
+        }
+
+        function renderList(items, fallback) {
+            const cleanItems = uniqueList(items);
+            if (!cleanItems.length) return `<p class="muted">${escapeHtml(fallback)}</p>`;
+            return `<ul class="simple-list">${cleanItems.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`;
+        }
+
+        function renderMedicines(medicines) {
+            if (!medicines.length) return '<p class="muted">No medicines were clearly extracted.</p>';
+            return `
+                <div class="medicine-list">
+                    ${medicines.map(item => `
+                        <div class="medicine-item">
+                            <strong>${escapeHtml(item.medicine)}</strong>
+                            <span class="medicine-date">${escapeHtml(item.date)} - ${escapeHtml(item.documentName)}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function saveAssessmentForDoctor(assessment) {
+            const patient = readJson('medikiosk_patient_data') || {};
+            const session = readJson('medikiosk_patient_session') || {};
+            const personalInfo = {
+                ...(patient.personalInfo || {}),
+                ...(session.personalInfo || {})
+            };
+            const aadharNumber = cleanAadhar(session.aadharNumber || patient.aadharNumber || personalInfo.aadharNumber) || `DEMO${Date.now()}`;
+            const fullName = session.patientName || patient.fullName || personalInfo.fullName || 'Patient';
+            const updatedPatient = {
+                ...patient,
+                ...session,
+                aadharNumber,
+                fullName,
+                personalInfo: {
+                    ...personalInfo,
+                    fullName,
+                    aadharNumber
+                },
+                clinicalAssessment: assessment,
+                status: 'completed',
+                assessmentDate: assessment.completedAt,
+                prescriptionType: assessment.prescriptionType
+            };
+
+            localStorage.setItem('medikiosk_patient_data', JSON.stringify(updatedPatient));
+
+            if (window.medikioskData?.addPatientAssessment) {
+                window.medikioskData.addPatientAssessment(updatedPatient);
+            } else {
+                upsertQueueRecord('medikiosk_patient_queue', updatedPatient, aadharNumber);
+            }
+            upsertQueueRecord('medikiosk_doctor_queue_persistent', updatedPatient, aadharNumber);
+        }
+
+        function upsertQueueRecord(key, patientRecord, aadharNumber) {
+            const queue = readJson(key) || [];
+            const index = queue.findIndex(record => cleanAadhar(record.aadharNumber || record.personalInfo?.aadharNumber) === aadharNumber);
+            if (index >= 0) {
+                queue[index] = { ...queue[index], ...patientRecord };
+            } else {
+                queue.push(patientRecord);
+            }
+            localStorage.setItem(key, JSON.stringify(queue));
+        }
+
+        function showNoDataMessage() {
+            document.getElementById('clinical-content').innerHTML = `
+                <div class="no-data">
+                    <i class="fas fa-file-circle-question" style="font-size: 2.5rem; color: #9ca3af; margin-bottom: 12px;"></i>
+                    <h3 data-translate="no_uploaded_documents_found">No uploaded documents found</h3>
+                    <p data-translate="please_upload_documents_first">Please upload one or more medical documents first.</p>
+                    <a href="document-upload.html" class="btn btn-primary" style="margin-top: 14px;">
+                        <i class="fas fa-upload"></i> <span data-translate="upload_documents">Upload Documents</span>
+                    </a>
+                </div>
+            `;
+            window.LanguageManager?.updatePageText();
+        }
+
+        function readJson(key) {
+            try {
+                const value = localStorage.getItem(key);
+                return value ? JSON.parse(value) : null;
+            } catch (error) {
+                console.error(`Unable to read ${key}:`, error);
+                return null;
+            }
+        }
+
+        function uniqueList(items) {
+            const seen = new Set();
+            return (items || []).filter(item => {
+                const value = String(item || '').trim();
+                const key = value.toLowerCase();
+                if (!value || seen.has(key)) return false;
+                seen.add(key);
+                return true;
+            });
+        }
+
+        function getDateValue(value) {
+            const time = Date.parse(value);
+            return Number.isNaN(time) ? 0 : time;
+        }
+
+        function cleanAadhar(value) {
+            return String(value || '').replace(/\s/g, '');
+        }
+
+        function formatDocumentType(type) {
+            return String(type || 'medical document')
+                .replace(/-/g, ' ')
+                .replace(/\b\w/g, char => char.toUpperCase());
+        }
+
+        function escapeHtml(value) {
+            return String(value || '').replace(/[&<>"']/g, char => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[char]));
+        }
+    </script>
+</body>
+</html>

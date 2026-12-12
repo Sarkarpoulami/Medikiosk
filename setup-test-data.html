@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Setup Test Data - Medikiosk</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 600px; margin: 0 auto; }
+        .section { margin: 20px 0; padding: 20px; border: 1px solid #ccc; border-radius: 8px; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; background: #007bff; color: white; border: none; border-radius: 4px; }
+        .success { background-color: #d4edda; padding: 10px; margin: 10px 0; border-radius: 4px; color: #155724; }
+        .info { background-color: #d1ecf1; padding: 10px; margin: 10px 0; border-radius: 4px; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Setup Test Data for Medikiosk</h1>
+        
+        <div class="section">
+            <h2>Create Sample Patient Data</h2>
+            <p>This will create sample patients in the database for testing the Aadhar verification flow.</p>
+            <button onclick="createSamplePatients()">Create Sample Patients</button>
+            <div id="patient-results"></div>
+        </div>
+        
+        <div class="section">
+            <h2>View Current Database</h2>
+            <button onclick="viewDatabase()">View Database</button>
+            <div id="database-view"></div>
+        </div>
+        
+        <div class="section">
+            <h2>Clear Database</h2>
+            <button onclick="clearDatabase()" style="background: #dc3545;">Clear All Data</button>
+            <div id="clear-results"></div>
+        </div>
+    </div>
+
+    <script>
+        function createSamplePatients() {
+            const results = document.getElementById('patient-results');
+            
+            // Sample patient data
+            const samplePatients = [
+                {
+                    id: 'PT_1734893420000',
+                    fullName: 'John Doe',
+                    aadharNumber: '123456789012',
+                    phoneNumber: '9876543210',
+                    age: 35,
+                    gender: 'male',
+                    bloodGroup: 'B+',
+                    bp: '120/80',
+                    weight: '70',
+                    address: 'Sample Address, City, State - 123456',
+                    emergencyContact: '9876543211',
+                    doctorName: 'Dr. Smith',
+                    lastVisit: new Date().toISOString(),
+                    timestamp: new Date().toISOString()
+                },
+                {
+                    id: 'PT_1734893421000',
+                    fullName: 'Jane Smith',
+                    aadharNumber: '987654321098',
+                    phoneNumber: '8765432109',
+                    age: 28,
+                    gender: 'female',
+                    bloodGroup: 'A+',
+                    bp: '110/70',
+                    weight: '55',
+                    address: 'Another Address, City, State - 654321',
+                    emergencyContact: '8765432108',
+                    doctorName: 'Dr. Johnson',
+                    lastVisit: new Date().toISOString(),
+                    timestamp: new Date().toISOString()
+                },
+                {
+                    id: 'PT_1734893422000',
+                    fullName: 'Rajesh Kumar',
+                    aadharNumber: '456789012345',
+                    phoneNumber: '7654321098',
+                    age: 45,
+                    gender: 'male',
+                    bloodGroup: 'O+',
+                    bp: '130/85',
+                    weight: '75',
+                    address: 'Test Address, Mumbai, Maharashtra - 400001',
+                    emergencyContact: '7654321097',
+                    doctorName: 'Dr. Patel',
+                    lastVisit: new Date().toISOString(),
+                    timestamp: new Date().toISOString()
+                }
+            ];
+            
+            try {
+                // Save to patient queue
+                localStorage.setItem('medikiosk_patient_queue', JSON.stringify(samplePatients));
+                
+                results.innerHTML = `
+                    <div class="success">
+                        ✓ Created ${samplePatients.length} sample patients successfully!
+                        <br><br>
+                        <strong>Test Aadhar Numbers:</strong><br>
+                        • 123456789012 (John Doe)<br>
+                        • 987654321098 (Jane Smith)<br>
+                        • 456789012345 (Rajesh Kumar)<br>
+                        <br>
+                        You can now test the Aadhar verification with these numbers.
+                    </div>
+                `;
+                
+                console.log('Sample patients created:', samplePatients);
+                
+            } catch (error) {
+                results.innerHTML = `<div style="background: #f8d7da; color: #721c24; padding: 10px; border-radius: 4px;">
+                    ✗ Failed to create sample patients: ${error.message}
+                </div>`;
+            }
+        }
+        
+        function viewDatabase() {
+            const view = document.getElementById('database-view');
+            
+            try {
+                const queueStr = localStorage.getItem('medikiosk_patient_queue');
+                if (queueStr) {
+                    const patients = JSON.parse(queueStr);
+                    
+                    let html = '<div class="info"><strong>Current Database Contents:</strong><br><br>';
+                    patients.forEach((patient, index) => {
+                        html += `
+                            <strong>Patient ${index + 1}:</strong><br>
+                            Name: ${patient.fullName}<br>
+                            Aadhar: ${patient.aadharNumber}<br>
+                            Phone: ${patient.phoneNumber}<br>
+                            Age: ${patient.age}, ${patient.gender}<br>
+                            Blood Group: ${patient.bloodGroup}<br>
+                            BP: ${patient.bp || 'N/A'}, Weight: ${patient.weight || 'N/A'}<br>
+                            Doctor: ${patient.doctorName}<br>
+                            <br>
+                        `;
+                    });
+                    html += '</div>';
+                    
+                    view.innerHTML = html;
+                } else {
+                    view.innerHTML = '<div class="info">Database is empty</div>';
+                }
+            } catch (error) {
+                view.innerHTML = `<div style="background: #f8d7da; color: #721c24; padding: 10px; border-radius: 4px;">
+                    Error reading database: ${error.message}
+                </div>`;
+            }
+        }
+        
+        function clearDatabase() {
+            if (confirm('Are you sure you want to clear all patient data? This cannot be undone.')) {
+                const results = document.getElementById('clear-results');
+                
+                try {
+                    localStorage.removeItem('medikiosk_patient_queue');
+                    localStorage.removeItem('medikiosk_patient_data');
+                    localStorage.removeItem('medikiosk_existing_patient');
+                    localStorage.removeItem('medikiosk_verified_aadhar');
+                    localStorage.removeItem('medikiosk_registration_temp');
+                    
+                    results.innerHTML = '<div class="success">✓ All patient data cleared successfully</div>';
+                    
+                    // Update database view
+                    viewDatabase();
+                    
+                } catch (error) {
+                    results.innerHTML = `<div style="background: #f8d7da; color: #721c24; padding: 10px; border-radius: 4px;">
+                        ✗ Failed to clear database: ${error.message}
+                    </div>`;
+                }
+            }
+        }
+        
+        // Auto-load database view on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            viewDatabase();
+        });
+    </script>
+</body>
+</html>

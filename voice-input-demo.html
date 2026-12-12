@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Input Demo - Medikiosk</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/registration.css">
+    <link rel="stylesheet" href="styles/language.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="registration-container">
+            <h1>🎤 Voice Input Demo</h1>
+            <p>Try speaking into any input field by clicking the microphone button!</p>
+            
+            <div class="form-section">
+                <h2>Basic Information</h2>
+                
+                <div class="form-group">
+                    <label for="demo-name">Full Name:</label>
+                    <input type="text" id="demo-name" class="form-input" placeholder="Say your full name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="demo-phone">Phone Number:</label>
+                    <input type="tel" id="demo-phone" class="form-input" placeholder="Say your phone number">
+                </div>
+                
+                <div class="form-group">
+                    <label for="demo-email">Email Address:</label>
+                    <input type="email" id="demo-email" class="form-input" placeholder="Say your email address">
+                </div>
+                
+                <div class="form-group">
+                    <label for="demo-date">Date of Birth:</label>
+                    <input type="date" id="demo-date" class="form-input" placeholder="Say your date of birth">
+                </div>
+                
+                <div class="form-group">
+                    <label for="demo-address">Address:</label>
+                    <textarea id="demo-address" class="form-input" rows="3" placeholder="Say your address"></textarea>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h2>Instructions</h2>
+                <div class="info-card">
+                    <h3><i class="fas fa-microphone"></i> How to Use Voice Input:</h3>
+                    <ol>
+                        <li>Click the microphone button (🎤) next to any input field</li>
+                        <li>Wait for the "Listening..." message</li>
+                        <li>Speak clearly and naturally</li>
+                        <li>The system will automatically fill the field</li>
+                    </ol>
+                    
+                    <h3><i class="fas fa-tips"></i> Tips for Better Recognition:</h3>
+                    <ul>
+                        <li>Speak clearly and at normal pace</li>
+                        <li>Use a quiet environment</li>
+                        <li>Make sure microphone permissions are enabled</li>
+                        <li>For phone numbers, say each digit clearly</li>
+                        <li>For emails, say "at" for @ and "dot" for .</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h2>Test Controls</h2>
+                <div class="button-group">
+                    <button type="button" class="btn btn-secondary" onclick="testVoice()">
+                        <i class="fas fa-volume-up"></i> Test Speech Output
+                    </button>
+                    
+                    <button type="button" class="btn btn-secondary" onclick="clearAllFields()">
+                        <i class="fas fa-eraser"></i> Clear All Fields
+                    </button>
+                    
+                    <a href="voice-test.html" class="btn btn-primary">
+                        <i class="fas fa-cog"></i> Advanced Voice Testing
+                    </a>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h2>Current Form Data</h2>
+                <div id="form-data" class="info-card">
+                    <p>Fill the form using voice input to see the data here...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts/language.js"></script>
+    <script src="scripts/main.js"></script>
+    <script>
+        function clearAllFields() {
+            document.querySelectorAll('.form-input').forEach(input => {
+                input.value = '';
+            });
+            updateFormData();
+        }
+        
+        function updateFormData() {
+            const formData = {
+                name: document.getElementById('demo-name').value,
+                phone: document.getElementById('demo-phone').value,
+                email: document.getElementById('demo-email').value,
+                date: document.getElementById('demo-date').value,
+                address: document.getElementById('demo-address').value
+            };
+            
+            const dataDiv = document.getElementById('form-data');
+            
+            if (Object.values(formData).some(value => value.trim() !== '')) {
+                dataDiv.innerHTML = `
+                    <h4>Form Data:</h4>
+                    <pre>${JSON.stringify(formData, null, 2)}</pre>
+                `;
+            } else {
+                dataDiv.innerHTML = '<p>Fill the form using voice input to see the data here...</p>';
+            }
+        }
+        
+        // Update form data when inputs change
+        document.addEventListener('input', updateFormData);
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Voice input demo loaded');
+            
+            // Test initial voice system
+            setTimeout(() => {
+                if (window.speak) {
+                    speak('Voice input demo ready. Click microphone buttons to use voice input.');
+                }
+            }, 1500);
+        });
+    </script>
+</body>
+</html>

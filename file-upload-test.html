@@ -1,0 +1,65 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>File Upload Test</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f5f5f5; }
+        .upload-box { 
+            border: 2px dashed #007bff; 
+            padding: 40px; 
+            text-align: center; 
+            background: white; 
+            border-radius: 10px; 
+            margin: 20px 0; 
+            cursor: pointer; 
+        }
+        .btn { 
+            padding: 15px 30px; 
+            font-size: 16px; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            margin: 10px; 
+        }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-success { background: #28a745; color: white; }
+    </style>
+</head>
+<body>
+    <h1>File Upload Test</h1>
+    
+    <div class="upload-box" id="upload-area">
+        <h2>Upload Your Prescription</h2>
+        <p>Click here or the button below</p>
+        <input type="file" id="file-input" style="display: none;">
+        <button class="btn btn-primary" id="choose-btn">Choose Files</button>
+    </div>
+
+    <script>
+        console.log("Test page loaded");
+        
+        const fileInput = document.getElementById('file-input');
+        const chooseBtn = document.getElementById('choose-btn');
+        const uploadArea = document.getElementById('upload-area');
+        
+        chooseBtn.addEventListener('click', function() {
+            console.log("Button clicked");
+            fileInput.click();
+        });
+        
+        uploadArea.addEventListener('click', function() {
+            console.log("Area clicked");
+            fileInput.click();
+        });
+        
+        fileInput.addEventListener('change', function(e) {
+            console.log("File selected:", e.target.files.length);
+            if (e.target.files.length > 0) {
+                alert("File uploaded: " + e.target.files[0].name);
+            }
+        });
+        
+        console.log("Handlers ready!");
+    </script>
+</body>
+</html>

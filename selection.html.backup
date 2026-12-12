@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Selection - Medikiosk</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/selection.css">
+    <link rel="stylesheet" href="styles/language.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <a href="index.html" class="logo-link">
+                        <div class="emblem" role="img" aria-label="Government Emblem"></div>
+                        <div class="logo-text">
+                            <h1>Medikiosk</h1>
+                            <p class="tagline">Digital Health Services</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="nav-actions">
+                    <button class="btn-icon" id="voice-toggle" title="Toggle Voice Guidance">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                    <div class="language-selector">
+                        <select id="language">
+                            <option value="en">English</option>
+                            <option value="hi">हिंदी</option>
+                            <option value="ta">தமிழ்</option>
+                            <option value="te">తెలుగు</option>
+                        </select>
+                    </div>
+                    <a href="index.html" class="btn btn-secondary btn-small">
+                        <i class="fas fa-home"></i>
+                        <span data-translate="home">Home</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
+        <div class="container">
+            <!-- Progress Indicator -->
+            <div class="progress-container">
+                <div class="progress">
+                    <div class="progress-bar" style="width: 10%"></div>
+                </div>
+                <p class="progress-text" data-translate="step_progress">Step 1 of 10</p>
+            </div>
+
+            <!-- Selection Section -->
+            <section class="selection-section">
+                <div class="section-header">
+                    <h1 class="page-title">
+                        <i class="fas fa-user-friends"></i>
+                        <span data-translate="page_title">Select User Type</span>
+                    </h1>
+                    <p class="page-description">
+                        <span data-translate="page_description">Choose your role to access the appropriate services and features</span>
+                    </p>
+                    <div class="voice-indicator" id="voice-indicator">
+                        <i class="fas fa-microphone"></i>
+                        <span data-translate="listening">Listening...</span>
+                    </div>
+                </div>
+
+                <div class="selection-cards">
+                    <!-- Patient Card -->
+                    <div class="selection-card patient-card" id="patient-option" tabindex="0" role="button" aria-label="Enter as Patient">
+                        <div class="card-icon">
+                            <i class="fas fa-user-injured"></i>
+                        </div>
+                        <div class="card-content">
+                            <h2 data-translate="patient_title">Enter as Patient</h2>
+                            <p class="card-description">
+                                Register for consultation, upload medical documents, and complete your health assessment
+                            </p>
+                            <ul class="feature-list">
+                                <li><i class="fas fa-check"></i> Quick registration process</li>
+                                <li><i class="fas fa-check"></i> Voice-guided assistance</li>
+                                <li><i class="fas fa-check"></i> Document upload support</li>
+                                <li><i class="fas fa-check"></i> Multi-language support</li>
+                                <li><i class="fas fa-check"></i> AI health assessment</li>
+                            </ul>
+                            <div class="card-action">
+                                <button class="btn btn-primary btn-large" onclick="selectPatient()">
+                                    <i class="fas fa-arrow-right"></i>
+                                    <span data-translate="continue_patient">Continue as Patient</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-badge">
+                            <span>Most Common</span>
+                        </div>
+                    </div>
+
+                    <!-- Doctor Card -->
+                    <div class="selection-card doctor-card" id="doctor-option" tabindex="0" role="button" aria-label="Enter as Healthcare Provider">
+                        <div class="card-icon">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                        <div class="card-content">
+                            <h2 data-translate="doctor_title">Enter as Healthcare Provider</h2>
+                            <p class="card-description">
+                                Access patient records, review clinical summaries, and manage consultations
+                            </p>
+                            <ul class="feature-list">
+                                <li><i class="fas fa-check"></i> Secure authentication</li>
+                                <li><i class="fas fa-check"></i> Patient dashboard access</li>
+                                <li><i class="fas fa-check"></i> Clinical summary review</li>
+                                <li><i class="fas fa-check"></i> Red flag notifications</li>
+                                <li><i class="fas fa-check"></i> Treatment planning tools</li>
+                            </ul>
+                            <div class="card-action">
+                                <button class="btn btn-accent btn-large" onclick="selectDoctor()">
+                                    <i class="fas fa-stethoscope"></i>
+                                    <span data-translate="continue_doctor">Continue as Provider</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-badge professional">
+                            <span>Professional</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Help Section -->
+                <div class="help-section">
+                    <button class="help-button" id="help-button" onclick="showHelp()">
+                        <i class="fas fa-question-circle"></i>
+                        <span data-translate="help_button">Need Help?</span>
+                    </button>
+                    <div class="voice-commands">
+                        <p><strong>Voice Commands:</strong> Say "Patient" or "Doctor" to make your selection</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Help Modal -->
+    <div class="modal" id="help-modal">
+        <div class="modal-overlay" onclick="closeHelp()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>How to Use Medikiosk</h3>
+                <button class="modal-close" onclick="closeHelp()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="help-content">
+                    <div class="help-section-item">
+                        <h4><i class="fas fa-user-injured"></i> For Patients</h4>
+                        <p>If you are visiting for medical consultation or treatment:</p>
+                        <ul>
+                            <li>Select "Enter as Patient"</li>
+                            <li>Complete the registration process</li>
+                            <li>Upload any existing medical documents</li>
+                            <li>Complete the health assessment</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="help-section-item">
+                        <h4><i class="fas fa-user-md"></i> For Healthcare Providers</h4>
+                        <p>If you are a doctor, nurse, or medical staff member:</p>
+                        <ul>
+                            <li>Select "Enter as Healthcare Provider"</li>
+                            <li>Use your professional credentials to login</li>
+                            <li>Access patient records and clinical summaries</li>
+                            <li>Review and approve treatment plans</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="help-section-item">
+                        <h4><i class="fas fa-microphone"></i> Voice Assistance</h4>
+                        <p>Use voice commands to navigate:</p>
+                        <ul>
+                            <li>Say "Patient" to select patient option</li>
+                            <li>Say "Doctor" to select healthcare provider option</li>
+                            <li>Say "Help" for assistance at any time</li>
+                            <li>Toggle voice guidance using the microphone button</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeHelp()">
+                    Got It
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-content">
+            <div class="spinner large"></div>
+            <p class="loading-text">Redirecting...</p>
+        </div>
+    </div>
+
+    <!-- Emergency Contact -->
+    <div class="emergency-contact">
+        <button class="emergency-btn" onclick="showEmergencyInfo()">
+            <i class="fas fa-exclamation-triangle"></i>
+            Emergency
+        </button>
+    </div>
+
+    <script src="scripts/language.js"></script>
+    <script src="scripts/main.js"></script>
+    <script src="scripts/selection.js"></script>
+</body>
+</html>

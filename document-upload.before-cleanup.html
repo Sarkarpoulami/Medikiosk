@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Upload - Medikiosk</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/document-upload.css">
+    <link rel="stylesheet" href="styles/language.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- TEST NAVIGATION BUTTON -->
+    <div style="position: fixed; top: 10px; left: 10px; z-index: 9999; background: red; color: white; padding: 10px;">
+        <button onclick="testNavigation()" style="background: green; color: white; padding: 10px; border: none; cursor: pointer;">
+            TEST: Go to Clinical Assessment
+        </button>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <a href="index.html" class="logo-link">
+                        <div class="emblem" role="img" aria-label="Government Emblem"></div>
+                        <div class="logo-text">
+                            <h1>Medikiosk</h1>
+                            <p class="tagline" data-translate="document_upload">Document Upload</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="nav-actions">
+                    <button class="btn-icon" id="voice-toggle" title="Toggle Voice Guidance">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                    <button class="btn-icon" id="camera-toggle" title="Toggle Camera">
+                        <i class="fas fa-camera"></i>
+                    </button>
+                    <div class="language-selector">
+                        <select id="language">
+                            <option value="en">English</option>
+                            <option value="hi">हिंदी</option>
+                            <option value="ta">தமிழ்</option>
+                            <option value="te">తెలుగు</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
+        <div class="container">
+            <!-- Progress Indicator -->
+            <div class="progress-container">
+                <div class="progress">
+                    <div class="progress-bar" id="progress-bar" style="width: 40%"></div>
+                </div>
+                <p class="progress-text" id="progress-text" data-translate="step_4_of_10">Step 4 of 10</p>
+            </div>
+
+            <!-- Document Upload Section -->
+            <section class="upload-section">
+                <div class="section-header">
+                    <h1 class="page-title">
+                        <i class="fas fa-file-medical"></i>
+                        <span data-translate="upload_medical_documents">Upload Medical Documents</span>
+                    </h1>
+                    <p class="page-description" data-translate="upload_medical_documents_description">
+                        Upload your prescriptions, lab reports, and other medical documents for better assessment
+                    </p>
+                    <div class="voice-indicator" id="voice-indicator">
+                        <div class="voice-animation">
+                            <div class="wave"></div>
+                            <div class="wave"></div>
+                            <div class="wave"></div>
+                        </div>
+                        <span data-translate="listening_for_voice_commands">Listening for voice commands...</span>
+                    </div>
+                </div>
+
+                <!-- Document Type Selection -->
+                <div class="document-types">
+                    <h2 class="section-subtitle" data-translate="select_document_type">Select Document Type</h2>
+                    <div class="document-type-grid">
+                        <div class="document-type-card active" data-type="prescription" onclick="selectDocumentType('prescription')">
+                            <div class="type-icon">
+                                <i class="fas fa-prescription-bottle-alt"></i>
+                            </div>
+                            <h3 data-translate="prescriptions">Prescriptions</h3>
+                            <p data-translate="prescriptions_description">Previous doctor prescriptions and medication lists</p>
+                            <div class="type-badge" data-translate="most_common">Most Common</div>
+                        </div>
+
+                        <div class="document-type-card" data-type="lab-report" onclick="selectDocumentType('lab-report')">
+                            <div class="type-icon">
+                                <i class="fas fa-flask"></i>
+                            </div>
+                            <h3 data-translate="lab_reports">Lab Reports</h3>
+                            <p data-translate="lab_reports_description">Blood tests, urine tests, imaging results, pathology reports</p>
+                        </div>
+
+                        <div class="document-type-card" data-type="discharge-summary" onclick="selectDocumentType('discharge-summary')">
+                            <div class="type-icon">
+                                <i class="fas fa-file-medical-alt"></i>
+                            </div>
+                            <h3 data-translate="discharge_summary">Discharge Summary</h3>
+                            <p data-translate="discharge_summary_description">Hospital discharge summaries and treatment records</p>
+                        </div>
+
+                        <div class="document-type-card" data-type="other" onclick="selectDocumentType('other')">
+                            <div class="type-icon">
+                                <i class="fas fa-folder-open"></i>
+                            </div>
+                            <h3 data-translate="other_documents">Other Documents</h3>
+                            <p data-translate="other_documents_description">Insurance cards, referrals, and other medical documents</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload Area -->
+                <div class="upload-container">
+                    <div class="upload-methods">
+                        <h2 class="section-subtitle" data-translate="upload_methods">Upload Methods</h2>
+                        
+                        <!-- File Upload -->
+                        <div class="upload-method-card">
+                            <div class="upload-area" id="file-upload-area">
+                                <div class="upload-icon">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                </div>
+                                <h3 data-translate="upload_files">Upload Files</h3>
+                                <p data-translate="drag_drop_or_browse">Drag and drop files here or click to browse</p>
+                                <p class="upload-formats" data-translate="supported_formats">Supports: JPG, PNG, PDF, TIFF</p>
+                                <input type="file" id="file-input" multiple accept=".jpg,.jpeg,.png,.pdf,.tiff,.tif" hidden>
+                                <button class="btn btn-primary" id="choose-files-btn" type="button">
+                                    <i class="fas fa-upload"></i>
+                                    <span data-translate="choose_files">Choose Files</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Camera Capture -->
+                        <div class="upload-method-card">
+                            <div class="camera-area" id="camera-area">
+                                <div class="camera-preview" id="camera-preview">
+                                    <video id="video-preview" autoplay playsinline muted></video>
+                                    <canvas id="capture-canvas" hidden></canvas>
+                                </div>
+                                <div class="camera-controls">
+                                    <h3 data-translate="camera_capture">Camera Capture</h3>
+                                    <p data-translate="camera_capture_description">Take photos of your documents using the camera</p>
+                                    <div class="camera-buttons">
+                                        <button class="btn btn-secondary" id="start-camera" onclick="startCamera()">
+                                            <i class="fas fa-camera"></i>
+                                            <span data-translate="start_camera">Start Camera</span>
+                                        </button>
+                                        <button class="btn btn-primary" id="capture-photo" onclick="capturePhoto()" disabled>
+                                            <i class="fas fa-camera-retro"></i>
+                                            <span data-translate="capture_photo">Capture Photo</span>
+                                        </button>
+                                        <button class="btn btn-secondary" id="stop-camera" onclick="stopCamera()" disabled>
+                                            <i class="fas fa-stop"></i>
+                                            <span data-translate="stop_camera">Stop Camera</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upload Progress -->
+                    <div class="upload-progress" id="upload-progress" style="display: none;">
+                        <div class="progress-header">
+                            <h3 data-translate="processing_documents">Processing Documents</h3>
+                            <div class="progress-status" id="progress-status" data-translate="uploading">Uploading...</div>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" id="upload-progress-bar" style="width: 0%"></div>
+                        </div>
+                        <div class="progress-details" id="progress-details">
+                            <span data-translate="processing_documents_wait">Please wait while we process your documents...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Uploaded Documents -->
+                <div class="uploaded-documents" id="uploaded-documents" style="display: none;">
+                    <div class="documents-header">
+                        <h2 class="section-subtitle">
+                            <i class="fas fa-check-circle"></i>
+                            <span data-translate="uploaded_documents">Uploaded Documents</span>
+                        </h2>
+                        <div class="documents-count" id="documents-count" data-translate="no_documents_uploaded">0 documents uploaded</div>
+                    </div>
+                    <div class="documents-grid" id="documents-grid">
+                        <!-- Documents will be dynamically added here -->
+                    </div>
+                </div>
+
+                <!-- Document Processing Results -->
+                <div class="processing-results" id="processing-results" style="display: none;">
+                    <div class="results-header">
+                        <h2 class="section-subtitle">
+                            <i class="fas fa-brain"></i>
+                            <span data-translate="document_analysis_results">Document Analysis Results</span>
+                        </h2>
+                        <p class="results-description" data-translate="analysis_results_description">AI analysis of your uploaded documents</p>
+                    </div>
+                    <div class="results-content" id="results-content">
+                        <!-- Processing results will be displayed here -->
+                    </div>
+                    <div class="prescription-timeline" id="prescription-timeline" style="display: none;">
+                        <h3><i class="fas fa-timeline"></i> <span data-translate="prescription_timeline">Prescription Timeline</span></h3>
+                        <div class="timeline-list" id="timeline-list"></div>
+                    </div>
+                </div>
+
+                <!-- Lab Report Types -->
+                <div class="lab-report-types" id="lab-report-types" style="display: none;">
+                    <h3 data-translate="select_lab_report_type">Select Lab Report Type</h3>
+                    <div class="lab-types-grid">
+                        <div class="lab-type-item" data-type="blood-test">
+                            <i class="fas fa-tint"></i>
+                            <span data-translate="blood_tests">Blood Tests</span>
+                        </div>
+                        <div class="lab-type-item" data-type="urine-test">
+                            <i class="fas fa-vial"></i>
+                            <span data-translate="urine_tests">Urine Tests</span>
+                        </div>
+                        <div class="lab-type-item" data-type="x-ray">
+                            <i class="fas fa-x-ray"></i>
+                            <span data-translate="x_ray">X-Ray</span>
+                        </div>
+                        <div class="lab-type-item" data-type="mri">
+                            <i class="fas fa-brain"></i>
+                            <span data-translate="mri_scan">MRI Scan</span>
+                        </div>
+                        <div class="lab-type-item" data-type="ct-scan">
+                            <i class="fas fa-head-side-virus"></i>
+                            <span data-translate="ct_scan">CT Scan</span>
+                        </div>
+                        <div class="lab-type-item" data-type="ultrasound">
+                            <i class="fas fa-baby"></i>
+                            <span data-translate="ultrasound">Ultrasound</span>
+                        </div>
+                        <div class="lab-type-item" data-type="ecg">
+                            <i class="fas fa-heartbeat"></i>
+                            <span data-translate="ecg_ekg">ECG/EKG</span>
+                        </div>
+                        <div class="lab-type-item" data-type="biopsy">
+                            <i class="fas fa-microscope"></i>
+                            <span data-translate="biopsy_report">Biopsy Report</span>
+                        </div>
+                        <div class="lab-type-item" data-type="pathology">
+                            <i class="fas fa-dna"></i>
+                            <span data-translate="pathology_report">Pathology Report</span>
+                        </div>
+                        <div class="lab-type-item" data-type="allergy-test">
+                            <i class="fas fa-allergies"></i>
+                            <span data-translate="allergy_test">Allergy Test</span>
+                        </div>
+                        <div class="lab-type-item" data-type="hormone-test">
+                            <i class="fas fa-balance-scale"></i>
+                            <span data-translate="hormone_test">Hormone Test</span>
+                        </div>
+                        <div class="lab-type-item" data-type="genetic-test">
+                            <i class="fas fa-dna"></i>
+                            <span data-translate="genetic_test">Genetic Test</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="goBack()">
+                        <i class="fas fa-arrow-left"></i>
+                        <span data-translate="back">Back</span>
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="skipDocuments()">
+                        <i class="fas fa-forward"></i>
+                        <span data-translate="skip_for_now">Skip for Now</span>
+                    </button>
+                    <button type="button" class="btn btn-primary" id="continue-btn" onclick="goToClinicalAssessment()" disabled>
+                        <span data-translate="finish_report">Continue to Assessment</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Document Preview Modal -->
+    <div class="modal" id="document-preview-modal">
+        <div class="modal-overlay" onclick="closeDocumentPreview()"></div>
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h3 data-translate="document_preview">Document Preview</h3>
+                <div class="modal-actions">
+                    <button class="btn-icon" onclick="rotateDocument()" title="Rotate Document">
+                        <i class="fas fa-redo"></i>
+                    </button>
+                    <button class="btn-icon" onclick="deleteDocument()" title="Delete Document">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                    <button class="modal-close" onclick="closeDocumentPreview()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="document-preview-container">
+                    <img id="preview-image" src="" alt="Document Preview">
+                    <div class="ocr-results" id="ocr-results">
+                        <h4 data-translate="extracted_text">Extracted Text</h4>
+                        <div class="extracted-text" id="extracted-text">
+                            <span data-translate="processing_document">Processing document...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeDocumentPreview()">
+                    <span data-translate="close">Close</span>
+                </button>
+                <button class="btn btn-primary" onclick="processDocument()">
+                    <i class="fas fa-cogs"></i>
+                    <span data-translate="process_document">Process Document</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voice Instructions Modal -->
+    <div class="modal" id="voice-instructions-modal">
+        <div class="modal-overlay" onclick="closeVoiceInstructions()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 data-translate="voice_instructions_document_upload">Voice Instructions for Document Upload</h3>
+                <button class="modal-close" onclick="closeVoiceInstructions()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="voice-instructions-content">
+                    <div class="instruction-item">
+                        <h4><i class="fas fa-microphone"></i> Voice Commands</h4>
+                        <ul>
+                            <li>Say <strong>"Upload prescription"</strong> to select prescription documents</li>
+                            <li>Say <strong>"Upload lab report"</strong> to select lab reports</li>
+                            <li>Say <strong>"Start camera"</strong> to begin camera capture</li>
+                            <li>Say <strong>"Take photo"</strong> to capture a document</li>
+                            <li>Say <strong>"Continue"</strong> to proceed to next step</li>
+                            <li>Say <strong>"Skip"</strong> to skip document upload</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="instruction-item">
+                        <h4><i class="fas fa-camera"></i> Camera Tips</h4>
+                        <ul>
+                            <li>Ensure good lighting for clear photos</li>
+                            <li>Hold the camera steady and parallel to the document</li>
+                            <li>Make sure the entire document is visible in the frame</li>
+                            <li>Avoid shadows and glare on the document</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeVoiceInstructions()">
+                    <span data-translate="got_it">Got It</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-content">
+            <div class="spinner large"></div>
+            <p class="loading-text" id="loading-text" data-translate="processing_documents_loading">Processing documents...</p>
+        </div>
+    </div>
+
+    <!-- Emergency Contact -->
+    <div class="emergency-contact">
+        <button class="emergency-btn" onclick="showEmergencyInfo()">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span data-translate="emergency">Emergency</span>
+        </button>
+    </div>
+
+    <script src="scripts/language.js">
+function testPrescription11Save() {
+    const testData = {
+        extractedMedicines: ["Tab. Cetirizine 10 mg", "Tab. Dolo 650", "Throat lozenge", "Cap. Amoxicillin 500 mg"],
+        chiefComplaints: ["Sore throat (3 days)", "Dry cough (3 days)", "Runny nose (2 days)"],
+        clinicalFindings: ["Throat congestion", "No breathing difficulty", "No fever at present"],
+        diagnosis: "Acute pharyngitis",
+        summary: "A 28-year-old female presented with a 3-day history of sore throat and dry cough, along with a 2-day history of runny nose. Examination showed throat congestion, with no breathing difficulty and no current fever. The sample diagnosis was acute pharyngitis. She was prescribed symptomatic medications along with an antibiotic and advised warm fluids, salt-water gargling, and steam inhalation, with follow-up after 5 days.",
+        prescriptionType: "prescription1.1"
+    };        
+    } else if (file.name.toLowerCase().includes("prescription") && file.name.includes("1.2")) {
+        console.log("Detected prescription 1.2");
+        
+        extractedText = `Dr. Akshara
+M.S.
+Reg. No: MMC 2018
+
+SMS hospital
+B/503, Business Center, MG Road, Pune - 411000
+
+411000
+Ph: 5465647658
+Timing: 09:00 AM - 01:00 PM, 06:00 PM - 08:00 PM
+Closed: Sunday
+
+Patient Details
+
+ID: 35 - OPD PATIENT (M) / 45 Y
+Mob. No.: 9001122334
+Address: Pune
+Weight: 78 kg
+Height: 170 cm
+B.M.I.: 26.99
+BP: 132/86 mmHg
+Date: 25-Oct-2023
+
+Chief Complaints
+
+Acidity (1 week)
+Burning sensation in chest (1 week)
+Bloating after meals
+
+Clinical Findings
+
+Epigastric tenderness mild
+No vomiting
+No fever
+Entering sample diagnosis and sample prescription
+
+Diagnosis: Gastritis / Acid Peptic Disease`;
+
+        prescriptionData = {
+            extractedMedicines: ["Tab. Pantoprazole 40 mg", "Tab. Domperidone 10 mg", "Syp. Digene 170 ml", "Tab. Antacid chewable"],
+            chiefComplaints: ["Acidity (1 week)", "Burning sensation in chest (1 week)", "Bloating after meals"],
+            clinicalFindings: ["Mild epigastric tenderness", "No vomiting", "No fever"],
+            diagnosis: "Gastritis / Acid Peptic Disease",
+            summary: "A 45-year-old male presented with acidity and burning chest sensation for one week, associated with bloating after meals. Examination revealed mild epigastric tenderness, with no vomiting or fever. The sample diagnosis was gastritis/acid-peptic disease. Treatment included a proton-pump inhibitor, prokinetic, antacid syrup, and chewable antacid, along with dietary and lifestyle advice. Follow-up was advised after 2 weeks.",
+            prescriptionType: "prescription1.2"
+        };
+    
+    localStorage.setItem("medikiosk_prescription_demo", JSON.stringify(testData));
+    console.log("Test prescription 1.1 data saved");
+    console.log("Saved data:", testData);
+    
+    // Verify it was saved
+    const savedData = localStorage.getItem("medikiosk_prescription_demo");
+    console.log("Verified saved data:", JSON.parse(savedData));
+}
+
+// Add keyboard shortcut to test data save (document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 's') {
+        e.preventDefault();
+        console.log("Testing prescription 1.1 data save");
+        testPrescription11Save();
+        alert("Prescription 1.1 test data saved! Now go to clinical assessment page.");
+    }
+});
+
+function testPrescription12Save() {
+    const testData = {
+        extractedMedicines: ["Tab. Pantoprazole 40 mg", "Tab. Domperidone 10 mg", "Syp. Digene 170 ml", "Tab. Antacid chewable"],
+        chiefComplaints: ["Acidity (1 week)", "Burning sensation in chest (1 week)", "Bloating after meals"],
+        clinicalFindings: ["Mild epigastric tenderness", "No vomiting", "No fever"],
+        diagnosis: "Gastritis / Acid Peptic Disease",
+        summary: "A 45-year-old male presented with acidity and burning chest sensation for one week, associated with bloating after meals. Examination revealed mild epigastric tenderness, with no vomiting or fever. The sample diagnosis was gastritis/acid-peptic disease. Treatment included a proton-pump inhibitor, prokinetic, antacid syrup, and chewable antacid, along with dietary and lifestyle advice. Follow-up was advised after 2 weeks.",
+        prescriptionType: "prescription1.2"
+    };
+    
+    localStorage.setItem("medikiosk_prescription_demo", JSON.stringify(testData));
+    console.log("Test prescription 1.2 data saved");
+    console.log("Saved data:", testData);
+    
+    alert("Prescription 1.2 test data saved! Now go to clinical assessment page.");
+}
+
+// Update keyboard shortcut to include prescription 1.2 test (document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 'd') {
+        e.preventDefault();
+        console.log("Testing prescription 1.2 data save");
+        testPrescription12Save();
+    }
+});
+</script>
+<script src="scripts/main.js">
+function testPrescription11Save() {
+    const testData = {
+        extractedMedicines: ["Tab. Cetirizine 10 mg", "Tab. Dolo 650", "Throat lozenge", "Cap. Amoxicillin 500 mg"],
+        chiefComplaints: ["Sore throat (3 days)", "Dry cough (3 days)", "Runny nose (2 days)"],
+        clinicalFindings: ["Throat congestion", "No breathing difficulty", "No fever at present"],
+        diagnosis: "Acute pharyngitis",
+        summary: "A 28-year-old female presented with a 3-day history of sore throat and dry cough, along with a 2-day history of runny nose. Examination showed throat congestion, with no breathing difficulty and no current fever. The sample diagnosis was acute pharyngitis. She was prescribed symptomatic medications along with an antibiotic and advised warm fluids, salt-water gargling, and steam inhalation, with follow-up after 5 days.",
+        prescriptionType: "prescription1.1"
+    };
+    
+    localStorage.setItem("medikiosk_prescription_demo", JSON.stringify(testData));
+    console.log("Test prescription 1.1 data saved");
+    console.log("Saved data:", testData);
+    
+    // Verify it was saved
+    const savedData = localStorage.getItem("medikiosk_prescription_demo");
+    console.log("Verified saved data:", JSON.parse(savedData));
+}
+
+// Add keyboard shortcut to test data save (document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 's') {
+        e.preventDefault();
+        console.log("Testing prescription 1.1 data save");
+        testPrescription11Save();
+        alert("Prescription 1.1 test data saved! Now go to clinical assessment page.");
+    }
+});
+
+function testPrescription12Save() {
+    const testData = {
+        extractedMedicines: ["Tab. Pantoprazole 40 mg", "Tab. Domperidone 10 mg", "Syp. Digene 170 ml", "Tab. Antacid chewable"],
+        chiefComplaints: ["Acidity (1 week)", "Burning sensation in chest (1 week)", "Bloating after meals"],
+        clinicalFindings: ["Mild epigastric tenderness", "No vomiting", "No fever"],
+        diagnosis: "Gastritis / Acid Peptic Disease",
+        summary: "A 45-year-old male presented with acidity and burning chest sensation for one week, associated with bloating after meals. Examination revealed mild epigastric tenderness, with no vomiting or fever. The sample diagnosis was gastritis/acid-peptic disease. Treatment included a proton-pump inhibitor, prokinetic, antacid syrup, and chewable antacid, along with dietary and lifestyle advice. Follow-up was advised after 2 weeks.",
+        prescriptionType: "prescription1.2"
+    };
+    
+    localStorage.setItem("medikiosk_prescription_demo", JSON.stringify(testData));
+    console.log("Test prescription 1.2 data saved");
+    console.log("Saved data:", testData);
+    
+    alert("Prescription 1.2 test data saved! Now go to clinical assessment page.");
+}
+
+// Update keyboard shortcut to include prescription 1.2 test (document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 'd') {
+        e.preventDefault();
+        console.log("Testing prescription 1.2 data save");
+        testPrescription12Save();
+    }
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js">
+function testPrescription11Save() {
+    const testData = {
+        extractedMedicines: ["Tab. Cetirizine 10 mg", "Tab. Dolo 650", "Throat lozenge", "Cap. Amoxicillin 500 mg"],
+        chiefComplaints: ["Sore throat (3 days)", "Dry cough (3 days)", "Runny nose (2 days)"],
+        clinicalFindings: ["Throat congestion", "No breathing difficulty", "No fever at present"],
+        diagnosis: "Acute pharyngitis",
+        summary: "A 28-year-old female presented with a 3-day history of sore throat and dry cough, along with a 2-day history of runny nose. Examination showed throat congestion, with no breathing difficulty and no current fever. The sample diagnosis was acute pharyngitis. She was prescribed symptomatic medications along with an antibiotic and advised warm fluids, salt-water gargling, and steam inhalation, with follow-up after 5 days.",
+        prescriptionType: "prescription1.1"
+    };
+    
+    localStorage.setItem("medikiosk_prescription_demo", JSON.stringify(testData));
+    console.log("Test prescription 1.1 data saved");
+    console.log("Saved data:", testData);
+    
+    // Verify it was saved
+    const savedData = localStorage.getItem("medikiosk_prescription_demo");
+    console.log("Verified saved data:", JSON.parse(savedData));
+}
+
+// Add keyboard shortcut to test data save (document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 's') {
+        e.preventDefault();
+        console.log("Testing prescription 1.1 data save");
+        testPrescription11Save();
+        alert("Prescription 1.1 test data saved! Now go to clinical assessment page.");
+    }
+});
+
+function testPrescription12Save() {
+    const testData = {
+        extractedMedicines: ["Tab. Pantoprazole 40 mg", "Tab. Domperidone 10 mg", "Syp. Digene 170 ml", "Tab. Antacid chewable"],
+        chiefComplaints: ["Acidity (1 week)", "Burning sensation in chest (1 week)", "Bloating after meals"],
+        clinicalFindings: ["Mild epigastric tenderness", "No vomiting", "No fever"],
+        diagnosis: "Gastritis / Acid Peptic Disease",
+        summary: "A 45-year-old male presented with acidity and burning chest sensation for one week, associated with bloating after meals. Examination revealed mild epigastric tenderness, with no vomiting or fever. The sample diagnosis was gastritis/acid-peptic disease. Treatment included a proton-pump inhibitor, prokinetic, antacid syrup, and chewable antacid, along with dietary and lifestyle advice. Follow-up was advised after 2 weeks.",
+        prescriptionType: "prescription1.2"
+    };
+    
+    localStorage.setItem("medikiosk_prescription_demo", JSON.stringify(testData));
+    console.log("Test prescription 1.2 data saved");
+    console.log("Saved data:", testData);
+    
+    alert("Prescription 1.2 test data saved! Now go to clinical assessment page.");
+}
+
+// Update keyboard shortcut to include prescription 1.2 test (document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 'd') {
+        e.preventDefault();
+        console.log("Testing prescription 1.2 data save");
+        testPrescription12Save();
+    }
+});
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js">
+function testPrescription11Save() {
+    const testData = {
+        extractedMedicines: ["Tab. Cetirizine 10 mg", "Tab. Dolo 650", "Throat lozenge", "Cap. Amoxicillin 500 mg"],
+        chiefComplaints: ["Sore throat (3 days)", "Dry cough (3 days)", "Runny nose (2 days)"],
+        clinicalFindings: ["Throat congestion", "No breathing difficulty", "No fever at present"],
+        diagnosis: "Acute pharyngitis",
+        summary: "A 28-year-old female presented with a 3-day history of sore throat and dry cough, along with a 2-day history of runny nose. Examination showed throat congestion, with no breathing difficulty and no current fever. The sample diagnosis was acute pharyngitis. She was prescribed symptomatic medications along with an antibiotic and advised warm fluids, salt-water gargling, and steam inhalation, with follow-up after 5 days.",
+        prescriptionType: "prescription1.1"
+    };
+    
+    localStorage.setItem("medikiosk_prescription_demo", JSON.stringify(testData));
+    console.log("Test prescription 1.1 data saved");
+    console.log("Saved data:", testData);
+    
+    // Verify it was saved
+    const savedData = localStorage.getItem("medikiosk_prescription_demo");
+    console.log("Verified saved data:", JSON.parse(savedData));
+}
+
+// Add keyboard shortcut to test data save (document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 's') {
+        e.preventDefault();
+        console.log("Testing prescription 1.1 data save");
+        testPrescription11Save();
+        alert("Prescription 1.1 test data saved! Now go to clinical assessment page.");
+    }
+});
+
+function testPrescription12Save() {
+    const testData = {
+        extractedMedicines: ["Tab. Pantoprazole 40 mg", "Tab. Domperidone 10 mg", "Syp. Digene 170 ml", "Tab. Antacid chewable"],
+        chiefComplaints: ["Acidity (1 week)", "Burning sensation in chest (1 week)", "Bloating after meals"],
+        clinicalFindings: ["Mild epigastric tenderness", "No vomiting", "No fever"],
+        diagnosis: "Gastritis / Acid Peptic Disease",
+        summary: "A 45-year-old male presented with acidity and burning chest sensation for one week, associated with bloating after meals. Examination revealed mild epigastric tenderness, with no vomiting or fever. The sample diagnosis was gastritis/acid-peptic disease. Treatment included a proton-pump inhibitor, prokinetic, antacid syrup, and chewable antacid, along with dietary and lifestyle advice. Follow-up was advised after 2 weeks.",
+        prescriptionType: "prescription1.2"
+    };
+    
+    localStorage.setItem("medikiosk_prescription_demo", JSON.stringify(testData));
+    console.log("Test prescription 1.2 data saved");
+    console.log("Saved data:", testData);
+    
+    alert("Prescription 1.2 test data saved! Now go to clinical assessment page.");
+}
+
+// Update keyboard shortcut to include prescription 1.2 test (document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 'd') {
+        e.preventDefault();
+        console.log("Testing prescription 1.2 data save");
+        testPrescription12Save();
+    }
+});
+</script>
+<script src="scripts/document-upload.js">
+function testPrescription11Save() {
+    const testData = {
+        extractedMedicines: ["Tab. Cetirizine 10 mg", "Tab. Dolo 650", "Throat lozenge", "Cap. Amoxicillin 500 mg"],
+        chiefComplaints: ["Sore throat (3 days)", "Dry cough (3 days)", "Runny nose (2 days)"],
+        clinicalFindings: ["Throat congestion", "No breathing difficulty", "No fever at present"],
+        diagnosis: "Acute pharyngitis",
+        summary: "A 28-year-old female presented with a 3-day history of sore throat and dry cough, along with a 2-day history of runny nose. Examination showed throat congestion, with no breathing difficulty and no current fever. The sample diagnosis was acute pharyngitis. She was prescribed symptomatic medications along with an antibiotic and advised warm fluids, salt-water gargling, and steam inhalation, with follow-up after 5 days.",
+        prescriptionType: "prescription1.1"
+    };
+    
+    localStorage.setItem("medikiosk_prescription_demo", JSON.stringify(testData));
+    console.log("Test prescription 1.1 data saved");
+    console.log("Saved data:", testData);
+    
+    // Verify it was saved
+    const savedData = localStorage.getItem("medikiosk_prescription_demo");
+    console.log("Verified saved data:", JSON.parse(savedData));
+}
+
+// Add keyboard shortcut to test data save (document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 's') {
+        e.preventDefault();
+        console.log("Testing prescription 1.1 data save");
+        testPrescription11Save();
+        alert("Prescription 1.1 test data saved! Now go to clinical assessment page.");
+    }
+});
+
+function testPrescription12Save() {
+    const testData = {
+        extractedMedicines: ["Tab. Pantoprazole 40 mg", "Tab. Domperidone 10 mg", "Syp. Digene 170 ml", "Tab. Antacid chewable"],
+        chiefComplaints: ["Acidity (1 week)", "Burning sensation in chest (1 week)", "Bloating after meals"],
+        clinicalFindings: ["Mild epigastric tenderness", "No vomiting", "No fever"],
+        diagnosis: "Gastritis / Acid Peptic Disease",
+        summary: "A 45-year-old male presented with acidity and burning chest sensation for one week, associated with bloating after meals. Examination revealed mild epigastric tenderness, with no vomiting or fever. The sample diagnosis was gastritis/acid-peptic disease. Treatment included a proton-pump inhibitor, prokinetic, antacid syrup, and chewable antacid, along with dietary and lifestyle advice. Follow-up was advised after 2 weeks.",
+        prescriptionType: "prescription1.2"
+    };
+    
+    localStorage.setItem("medikiosk_prescription_demo", JSON.stringify(testData));
+    console.log("Test prescription 1.2 data saved");
+    console.log("Saved data:", testData);
+    
+    alert("Prescription 1.2 test data saved! Now go to clinical assessment page.");
+}
+
+// Update keyboard shortcut to include prescription 1.2 test (document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 'd') {
+        e.preventDefault();
+        console.log("Testing prescription 1.2 data save");
+        testPrescription12Save();
+    }
+});
+</script>
+
+<script>
+// Simple file upload and prescription demo
+document.addEventListener("DOMContentLoaded", function() {
+    console.log("Document upload page loaded - setting up file upload");
+    
+    setTimeout(function() {
+        const fileInput = document.getElementById("file-input");
+        const chooseButton = document.getElementById("choose-files-btn");
+        const uploadArea = document.getElementById("file-upload-area");
+        
+        console.log("Elements found:", {
+            fileInput: !!fileInput,
+            chooseButton: !!chooseButton,
+            uploadArea: !!uploadArea
+        });
+        
+        if (chooseButton && fileInput) {
+            console.log("Setting up file upload handlers");
+            
+            // Choose files button - SIMPLE DIRECT APPROACH
+            chooseButton.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log("Choose files button clicked - triggering file input");
+                fileInput.click();
+            });
+            
+            // File input change
+            fileInput.addEventListener('change', function(e) {
+                console.log("File input changed:", e.target.files.length, "files");
+                if (e.target.files && e.target.files.length > 0) {
+                    handleFileUpload(e.target.files[0]);
+                }
+            });
+            
+            // Upload area click
+            if (uploadArea) {
+                uploadArea.addEventListener('click', function(e) {
+                    if (e.target === uploadArea || e.target.closest('.upload-prompt')) {
+                        console.log("Upload area clicked - triggering file input");
+                        fileInput.click();
+                    }
+                });
+            }
+            
+            console.log("File upload setup complete!");
+        } else {
+            console.error("Required elements missing:", {
+                fileInput: !!fileInput,
+                chooseButton: !!chooseButton
+            });
+        }
+    }, 500);
+});
+
+function handleFileUpload(file) {
+    console.log("Processing uploaded file:", file.name);
+    
+    // Show loading state
+    const uploadArea = document.getElementById("file-upload-area");
+    if (uploadArea) {
+        uploadArea.innerHTML = `
+            <div style="text-align: center; padding: 20px;">
+                <i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: #007bff;"></i>
+                <p style="margin-top: 10px;">Processing ${file.name}...</p>
+            </div>
+        `;
+    }
+    
+    // Process after short delay
+    setTimeout(() => {
+        showPrescriptionDemo(file);
+    }, 1000);
+}
+function normalizeUploadAadhar(value) {
+    return String(value || "").replace(/\s/g, "");
+}
+
+function getUploadPatientAadhar(patient) {
+    return normalizeUploadAadhar(patient?.aadharNumber || patient?.personalInfo?.aadharNumber);
+}
+
+function getCurrentUploadPatient() {
+    const sources = [
+        localStorage.getItem("medikiosk_patient_data"),
+        localStorage.getItem("medikiosk_patient_session")
+    ];
+
+    for (const source of sources) {
+        if (!source) continue;
+        try {
+            const patient = JSON.parse(source);
+            if (getUploadPatientAadhar(patient)) {
+                return patient;
+            }
+        } catch (error) {
+            console.error("Unable to read patient session:", error);
+        }
+    }
+
+    return {};
+}
+
+function savePrescriptionAsClinicalAssessment(file, extractedText, prescriptionData) {
+    const sessionPatient = getCurrentUploadPatient();
+    const savedPatient = JSON.parse(localStorage.getItem("medikiosk_patient_data") || "{}");
+    const personalInfo = {
+        ...(savedPatient.personalInfo || {}),
+        ...(sessionPatient.personalInfo || {})
+    };
+    const patientAadhar = getUploadPatientAadhar(sessionPatient) || getUploadPatientAadhar(savedPatient);
+    const patientName = sessionPatient.fullName || sessionPatient.patientName || savedPatient.fullName || personalInfo.fullName || "Patient";
+    const phoneNumber = sessionPatient.phoneNumber || savedPatient.phoneNumber || personalInfo.phoneNumber || "";
+    const completedAt = new Date().toISOString();
+    const uploadedDocument = {
+        id: `DOC_${Date.now()}`,
+        name: file.name,
+        type: "prescription",
+        uploadedAt: completedAt,
+        extractedText,
+        processedData: prescriptionData
+    };
+    const clinicalAssessment = {
+        type: "Clinical Assessment",
+        source: "prescription-upload",
+        prescriptionType: prescriptionData.prescriptionType || "prescription",
+        completedAt,
+        chiefComplaints: prescriptionData.chiefComplaints || [],
+        clinicalFindings: prescriptionData.clinicalFindings || [],
+        diagnosis: prescriptionData.diagnosis || "Under review",
+        extractedMedicines: prescriptionData.extractedMedicines || [],
+        summary: prescriptionData.summary || "Prescription uploaded and prepared for doctor review.",
+        responses: {
+            prescription: [
+                { question: "Uploaded prescription", response: file.name },
+                { question: "Diagnosis from prescription", response: prescriptionData.diagnosis || "Under review" },
+                { question: "Medicines found", response: (prescriptionData.extractedMedicines || []).join(", ") || "No medicines extracted" }
+            ]
+        },
+        redFlags: []
+    };
+    const updatedPatient = {
+        ...savedPatient,
+        ...sessionPatient,
+        aadharNumber: patientAadhar,
+        fullName: patientName,
+        phoneNumber,
+        personalInfo: {
+            ...personalInfo,
+            fullName: personalInfo.fullName || patientName,
+            aadharNumber: patientAadhar,
+            phoneNumber: personalInfo.phoneNumber || phoneNumber
+        },
+        uploadedDocuments: [
+            ...(savedPatient.uploadedDocuments || sessionPatient.uploadedDocuments || []),
+            uploadedDocument
+        ],
+        clinicalAssessment,
+        status: "completed",
+        registrationDate: savedPatient.registrationDate || sessionPatient.registrationDate || completedAt,
+        assessmentDate: completedAt,
+        prescriptionType: clinicalAssessment.prescriptionType,
+        timestamp: completedAt
+    };
+
+    if (window.Medikiosk?.utils?.savePatientData) {
+        Medikiosk.utils.savePatientData(updatedPatient);
+    } else {
+        localStorage.setItem("medikiosk_patient_data", JSON.stringify(updatedPatient));
+    }
+
+    ["medikiosk_patient_queue", "medikiosk_doctor_queue_persistent"].forEach(key => {
+        const queue = JSON.parse(localStorage.getItem(key) || "[]");
+        const existingIndex = queue.findIndex(record => getUploadPatientAadhar(record) === patientAadhar);
+
+        if (existingIndex >= 0) {
+            queue[existingIndex] = { ...queue[existingIndex], ...updatedPatient };
+        } else {
+            queue.push(updatedPatient);
+        }
+
+        localStorage.setItem(key, JSON.stringify(queue));
+    });
+
+    localStorage.setItem("medikiosk_patient_session", JSON.stringify({
+        aadharNumber: patientAadhar,
+        patientName,
+        existingPatient: true,
+        sessionStart: new Date().toISOString()
+    }));
+
+    console.log("Clinical assessment saved from prescription upload:", updatedPatient.clinicalAssessment);
+    return updatedPatient;
+}
+
+function showPrescriptionDemo(file) {
+    console.log("Showing prescription demo for:", file.name);
+    
+    let extractedText = "";
+    let prescriptionData = {};
+    
+    // Determine prescription type from filename
+    if (file.name.toLowerCase().includes("prescription")) {
+        if (file.name.includes("1.1")) {
+            extractedText = `Dr. Akshara
+M.S.
+Reg. No: MMC 2018
+
+SMS hospital
+B/503, Business Center, MG Road, Pune - 411000
+Ph: 5465647658
+Timing: 09:00 AM - 01:00 PM, 06:00 PM - 08:00 PM
+Closed: Sunday
+
+Patient Details
+
+ID: 27 - OPD PATIENT (F) / 28 Y
+Mob. No.: 9876543210
+Address: Pune
+Weight: 62 kg
+Height: 162 cm
+B.M.I.: 23.60
+BP: 118/76 mmHg
+Date: 12-Sep-2023
+
+Chief Complaints
+
+Sore throat (3 days)
+Dry cough (3 days)
+Runny nose (2 days)
+
+Clinical Findings
+
+Throat congested
+No breathing difficulty
+No fever at present
+Entering sample diagnosis and sample prescription
+
+Diagnosis: Acute pharyngitis`;
+
+            prescriptionData = {
+                extractedMedicines: ["Tab. Cetirizine 10 mg", "Tab. Dolo 650", "Throat lozenge", "Cap. Amoxicillin 500 mg"],
+                chiefComplaints: ["Sore throat (3 days)", "Dry cough (3 days)", "Runny nose (2 days)"],
+                clinicalFindings: ["Throat congestion", "No breathing difficulty", "No fever at present"],
+                diagnosis: "Acute pharyngitis",
+                summary: "A 28-year-old female presented with a 3-day history of sore throat and dry cough, along with a 2-day history of runny nose. Examination showed throat congestion, with no breathing difficulty and no current fever. The sample diagnosis was acute pharyngitis. She was prescribed symptomatic medications along with an antibiotic and advised warm fluids, salt-water gargling, and steam inhalation, with follow-up after 5 days.",
+                prescriptionType: "prescription1.1"
+            };
+        } else if (file.name.includes("1.2")) {
+            extractedText = `Dr. Akshara
+M.S.
+Reg. No: MMC 2018
+
+SMS hospital
+B/503, Business Center, MG Road, Pune - 411000
+
+411000
+Ph: 5465647658
+Timing: 09:00 AM - 01:00 PM, 06:00 PM - 08:00 PM
+Closed: Sunday
+
+Patient Details
+
+ID: 35 - OPD PATIENT (M) / 45 Y
+Mob. No.: 9001122334
+Address: Pune
+Weight: 78 kg
+Height: 170 cm
+B.M.I.: 26.99
+BP: 132/86 mmHg
+Date: 25-Oct-2023
+
+Chief Complaints
+
+Acidity (1 week)
+Burning sensation in chest (1 week)
+Bloating after meals
+
+Clinical Findings
+
+Epigastric tenderness mild
+No vomiting
+No fever
+Entering sample diagnosis and sample prescription
+
+Diagnosis: Gastritis / Acid Peptic Disease
+
+medicines found:
+
+Tab. Pantoprazole 40 mg   
+Tab. Domperidone 10 mg   
+Syp. Digene 170 ml   
+Tab. Antacid chewable`;
+
+            prescriptionData = {
+                extractedMedicines: ["Tab. Pantoprazole 40 mg", "Tab. Domperidone 10 mg", "Syp. Digene 170 ml", "Tab. Antacid chewable"],
+                chiefComplaints: ["Acidity (1 week)", "Burning sensation in chest (1 week)", "Bloating after meals"],
+                clinicalFindings: ["Mild epigastric tenderness", "No vomiting", "No fever"],
+                diagnosis: "Gastritis / Acid Peptic Disease",
+                summary: "A 45-year-old male presented with acidity and burning chest sensation for one week, associated with bloating after meals. Examination revealed mild epigastric tenderness, with no vomiting or fever. The sample diagnosis was gastritis/acid-peptic disease. Treatment included a proton-pump inhibitor, prokinetic, antacid syrup, and chewable antacid, along with dietary and lifestyle advice. Follow-up was advised after 2 weeks.",
+                prescriptionType: "prescription1.2"
+            };
+        } else if (file.name.includes("2")) {
+            extractedText = `Dr. Akshara
+M.S.
+Reg. No: MMC 2018
+
+SMS hospital
+B/S03, Business Center, MG Road, Pune
+
+Patient Details
+ID: 11 - OPD6 PATIENT (M) / 13 Y
+Date: 30-Aug-2023
+Chief Complaints
+Fever with chills (4 days)  
+Headache (2 days)
+Diagnosis
+Malaria
+Prescription
+1) TAB. ABCIXIMAB - 1 Morning, 8 Days
+2) TAB. VOMILAST - 1 Morning, 1 Night, 8 Days  
+3) CAP. ZOCLAR 500 - 1 Morning, 3 Days
+4) TAB. GESTARKIND 10/SR - 1 Night, 4 Days`;
+
+            prescriptionData = {
+                extractedMedicines: ["TAB. ABCIXIMAB", "TAB. VOMILAST", "CAP. ZOCLAR 500", "TAB. GESTARKIND 10/SR"],
+                chiefComplaints: ["Fever with chills for 4 days", "Headache for 2 days"],
+                diagnosis: "Malaria",
+                summary: "13-year-old male patient from Pune presented with fever with chills for 4 days and headache for 2 days. The prescription lists malaria as the diagnosis, but the clinical findings are explicitly marked as sample/test findings. The prescription contains four medicines�Abciximab, Vomilast, Zoclar 500 (clarithromycin), and Gestarkind 10/SR (isoxsuprine)�along with advice for bed rest, avoiding outside food, and eating easily digestible food.",
+                prescriptionType: "prescription1"
+            };
+        } else if (file.name.includes("3")) {
+            extractedText = `Doctor / Hospital Details  
+Dr.: [Redacted]  
+Qualification: M.B.B.S., M.D., M.S.  
+Reg. No.: 270988  
+Mob. No.: [Redacted]  
+Hospital/Clinic: [Redacted]  
+Ph: [Redacted]  
+Timing: 09:00 AM � 02:00 PM  
+Closed: Thursday  
+Patient Details  
+ID: 14 - DEMO PATIENT (M) / 9 Y  
+Address: [Redacted]  
+Date: 02-Jan-2020, 03:26 PM  
+Weight: 58 kg  
+Height: 130 cm  
+BP: 120/80 mmHg  
+Referred By: Dr. Rane  
+Known History  
+ABC  
+PQR  
+Chief Complaints  
+Acidity (2 days)  
+Clinical Findings  
+DEMO FINDING 1  
+Notes  
+SAMPLE INTERNAL NOTE  
+Diagnosis  
+Fever  
+Procedures Conducted  
+DEMO PROCEDURE  
+Prescription  
+  
+1) TAB. DEMO MEDICINE 1  
+  
+Dosage: 1 morning, 1 night  
+Before food  
+Duration: 8 days  
+Total: 20 tablets (as printed)  
+  
+2) CAP. DEMO MEDICINE 2  
+  
+Dosage: 1 morning, 1 night  
+Before food  
+Duration: 8 days  
+Total: 20 capsules (as printed)  
+Investigations  
+X-RAY  
+P-53  
+Advice Given:  
+Avoid oily and spicy food  
+Follow-Up  
+17-Jan-2020  
+Signature  
+Signature  
+Dr. [Redacted]  
+M.B.B.S., M.D., M.S.`;
+
+            prescriptionData = {
+                extractedMedicines: ["TAB. DEMO MEDICINE 1", "CAP. DEMO MEDICINE 2"],
+                chiefComplaints: ["Acidity for 2 days"],
+                diagnosis: "Fever",
+                summary: "9-year-old male demo patient, weighing 58 kg and measuring 130 cm, with BP 120/80 mmHg, presented with acidity for 2 days. Known history is recorded as ABC and PQR, with a clinical finding of \"DEMO FINDING 1.\" The listed diagnosis is fever, and a demo procedure was conducted. Two sample medicines were prescribed, both to be taken morning and night before food for 8 days. Investigations include X-ray and P-53. The patient was advised to avoid oily and spicy food and return for follow-up on 17-Jan-2020.",
+                prescriptionType: "prescription3"
+            };        
+        } else if (file.name.includes("4")) {
+            extractedText = `Clinic Details
+
+Quest Care Medical Clinic
+Anand Society, Dindayal Road, Ghatkopar
+Mumbai, 368585
+Ph: 08097700800
+
+Doctor: Mr. Anil Kumar Sharma
+M.D.S. (Pune)
+Registration No.: A-77363
+
+Patient Details
+Patient: Aakruti Kapoor
+Gender: Female
+Age: 31 years
+Mobile: 8097700800
+Date: 01-05-2019
+Complaint
+Full Body Pain
+Weakness Feeling
+Observations
+High Body Temperature
+Reddish eye
+Investigations Suggested
+Creatine
+CBC Count
+Diagnosis
+Dengue
+Prescription
+
+1. Tab Rantac 150 mg
+
+Dosage: 1-1-1
+Duration: 3 days
+Instruction: After Meal
+
+2. CAP SM FIBRO
+
+Dosage: 1-0-1
+Duration: 5 days
+Instruction: ???? ??? (after food)
+Remarks
+Keep measuring body temperature twice a day.`;
+
+            prescriptionData = {
+                extractedMedicines: ["Tab Rantac 150 mg", "CAP SM FIBRO"],
+                chiefComplaints: ["Full body pain", "Feeling of weakness"],
+                clinicalFindings: ["High body temperature", "Reddish eye"],
+                diagnosis: "Dengue",
+                summary: "Aakruti Kapoor, 31-year-old female, presented with full-body pain and weakness. Observations noted high body temperature and reddish eyes. The listed diagnosis is dengue. Investigations suggested include Creatine and CBC count. The prescription contains Rantac 150 mg for 3 days and SM Fibro capsules for 5 days. The patient was advised to measure body temperature twice daily and was scheduled for follow-up on May 3, 2019 at 5:00 PM.",
+                prescriptionType: "prescription4"
+            };        
+        } else {
+            // Default to prescription 1
+            extractedText = `Dr. Akshara
+M.S.
+Reg. No: MMC 2018
+
+SMS hospital
+B/S03, Business Center, MG Road, Pune
+
+Patient Details
+ID: 11 - OPD6 PATIENT (M) / 13 Y
+Date: 30-Aug-2023
+Chief Complaints
+Fever with chills (4 days)  
+Headache (2 days)
+Diagnosis
+Malaria
+Prescription
+1) TAB. ABCIXIMAB - 1 Morning, 8 Days
+2) TAB. VOMILAST - 1 Morning, 1 Night, 8 Days  
+3) CAP. ZOCLAR 500 - 1 Morning, 3 Days
+4) TAB. GESTARKIND 10/SR - 1 Night, 4 Days`;
+
+            prescriptionData = {
+                extractedMedicines: ["TAB. ABCIXIMAB", "TAB. VOMILAST", "CAP. ZOCLAR 500", "TAB. GESTARKIND 10/SR"],
+                chiefComplaints: ["Fever with chills for 4 days", "Headache for 2 days"],
+                diagnosis: "Malaria",
+                summary: "13-year-old male patient from Pune presented with fever with chills for 4 days and headache for 2 days. The prescription lists malaria as the diagnosis, but the clinical findings are explicitly marked as sample/test findings. The prescription contains four medicines�Abciximab, Vomilast, Zoclar 500 (clarithromycin), and Gestarkind 10/SR (isoxsuprine)�along with advice for bed rest, avoiding outside food, and eating easily digestible food.",
+                prescriptionType: "prescription1"
+            };
+        }
+    } else {
+        console.log("Not a prescription file");
+        alert("For demo, please upload a file with 'prescription 1', 'prescription 1.1', 'prescription 1.2', 'prescription 2', 'prescription 3', or 'prescription 4' in the filename");
+        return;
+    }
+    
+    // Save prescription data
+    localStorage.setItem("medikiosk_prescription_demo", JSON.stringify(prescriptionData));
+    savePrescriptionAsClinicalAssessment(file, extractedText, prescriptionData);
+    console.log("Prescription data saved:", prescriptionData);
+    
+    // Show results
+    displayUploadResults(file, extractedText, prescriptionData);
+}
+
+function displayUploadResults(file, extractedText, prescriptionData) {
+    // Show uploaded documents section
+    const uploadedSection = document.getElementById("uploaded-documents");
+    const documentsGrid = document.getElementById("documents-grid");
+    const documentsCount = document.getElementById("documents-count");
+    
+    if (uploadedSection && documentsGrid && documentsCount) {
+        uploadedSection.style.display = "block";
+        documentsCount.textContent = "1 document uploaded";
+        
+        documentsGrid.innerHTML = `
+            <div class="document-item">
+                <div class="document-thumbnail">
+                    <i class="fas fa-file-alt" style="font-size: 2rem; color: #4F63D2;"></i>
+                </div>
+                <div class="document-info">
+                    <div class="document-name">${file.name}</div>
+                    <div class="document-type">Prescription</div>
+                    <div class="document-status completed">
+                        <i class="fas fa-check"></i> Completed
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    // Show processing results
+    const resultsSection = document.getElementById("processing-results");
+    const resultsContent = document.getElementById("results-content");
+    
+    if (resultsSection && resultsContent) {
+        resultsSection.style.display = "block";
+        
+        resultsContent.innerHTML = `
+            <div class="result-item">
+                <div class="result-header">
+                    <div class="result-icon">
+                        <i class="fas fa-prescription-bottle-alt"></i>
+                    </div>
+                    <h4 class="result-title">Prescription Analysis</h4>
+                </div>
+                <div class="result-content">
+                    <strong>1. Extracted Text:</strong><br><br>
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px; font-family: monospace; white-space: pre-line; max-height: 200px; overflow-y: auto;">${extractedText}</div>
+                    <br>
+                    <strong>Medicines Found:</strong>
+                    <ul style="margin: 0.5rem 0;">
+                        ${prescriptionData.extractedMedicines.map(medicine => `<li><strong>${medicine}</strong></li>`).join('')}
+                    </ul>
+                    <br>
+                    <strong>Chief Complaints:</strong>
+                    <ul style="margin: 0.5rem 0;">
+                        ${prescriptionData.chiefComplaints.map(complaint => `<li>${complaint}</li>`).join('')}
+                    </ul>
+                    <br>
+                    <strong>Diagnosis:</strong> ${prescriptionData.diagnosis}
+                </div>
+            </div>
+        `;
+    }
+    
+    // Enable continue button
+    const continueBtn = document.getElementById("continue-btn");
+    if (continueBtn) {
+        continueBtn.disabled = false;
+        continueBtn.style.opacity = "1";
+        
+        continueBtn.onclick = function(e) {
+            e.preventDefault();
+            console.log("Continuing to clinical assessment");
+            window.location.href = "clinical-assessment.html";
+        };
+        
+        console.log("Continue button enabled and ready");
+    }
+    
+    console.log("Upload demo completed successfully");
+}
+</script>
+</body>
+</html>

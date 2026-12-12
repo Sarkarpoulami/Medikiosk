@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Test</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .btn { padding: 15px 30px; font-size: 16px; margin: 10px; cursor: pointer; }
+        .btn-primary { background: #007bff; color: white; border: none; border-radius: 5px; }
+        .btn-secondary { background: #6c757d; color: white; border: none; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Registration Test Page</h1>
+    
+    <h3>Step 1: Test JavaScript</h3>
+    <button class="btn btn-secondary" onclick="alert('JavaScript Works!')">Test JavaScript</button>
+    
+    <h3>Step 2: Test Navigation</h3>
+    <button class="btn btn-secondary" onclick="window.location.href='patient-services.html'">Test Navigation</button>
+    
+    <h3>Step 3: Simple Form</h3>
+    <input type="text" id="testName" placeholder="Enter your name" style="padding: 10px; font-size: 16px; width: 300px;">
+    <br><br>
+    <button class="btn btn-primary" onclick="processForm()">Continue to Patient Services</button>
+    
+    <script>
+        function processForm() {
+            var name = document.getElementById('testName').value;
+            if (!name) {
+                alert('Please enter your name');
+                return;
+            }
+            
+            alert('Name: ' + name + '. Redirecting to patient services...');
+            
+            // Save simple data
+            localStorage.setItem('medikiosk_patient_data', JSON.stringify({
+                personalInfo: { fullName: name },
+                registrationDate: new Date().toISOString()
+            }));
+            
+            // Navigate
+            setTimeout(function() {
+                window.location.href = 'patient-services.html';
+            }, 1000);
+        }
+        
+        console.log('Simple test page loaded');
+    </script>
+</body>
+</html>

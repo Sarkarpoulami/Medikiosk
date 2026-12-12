@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Flow Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; line-height: 1.6; }
+        .step { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .success { background: #d4edda; border-color: #c3e6cb; }
+        .error { background: #f8d7da; border-color: #f5c6cb; }
+        button { padding: 10px 15px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        .console { background: #f8f9fa; padding: 10px; border-radius: 3px; font-family: monospace; white-space: pre-wrap; max-height: 200px; overflow-y: scroll; }
+    </style>
+</head>
+<body>
+    <h1>Medikiosk Flow Debug Test</h1>
+    
+    <div class="step">
+        <h3>Step 1: Test Basic Navigation</h3>
+        <button onclick="testStep1()">Test: Go to Selection Page</button>
+        <div id="step1-result"></div>
+    </div>
+
+    <div class="step">
+        <h3>Step 2: Test Direct Aadhar Page</h3>
+        <button onclick="testStep2()">Test: Go to Aadhar Verification Page</button>
+        <div id="step2-result"></div>
+    </div>
+
+    <div class="step">
+        <h3>Step 3: Test JavaScript Errors</h3>
+        <button onclick="testStep3()">Test: Check JavaScript Console</button>
+        <div id="step3-result"></div>
+    </div>
+
+    <div class="step">
+        <h3>Step 4: Test Medikiosk Object</h3>
+        <button onclick="testStep4()">Test: Check Medikiosk Global Object</button>
+        <div id="step4-result"></div>
+    </div>
+
+    <div class="step">
+        <h3>Step 5: Test Aadhar Verification Function</h3>
+        <input type="text" id="test-aadhar-input" placeholder="Enter Aadhar (e.g., 123456789012)" maxlength="14">
+        <br><br>
+        <button onclick="testStep5()">Test: Manual Aadhar Verification</button>
+        <div id="step5-result"></div>
+    </div>
+
+    <div class="step">
+        <h3>Console Output:</h3>
+        <div id="console-output" class="console">Console messages will appear here...\n</div>
+    </div>
+
+    <script>
+        // Capture console messages
+        const consoleOutput = document.getElementById('console-output');
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+
+        function addToConsole(level, ...args) {
+            const timestamp = new Date().toLocaleTimeString();
+            const message = `[${timestamp}] ${level.toUpperCase()}: ${args.join(' ')}\n`;
+            consoleOutput.textContent += message;
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        }
+
+        console.log = (...args) => {
+            originalLog.apply(console, args);
+            addToConsole('log', ...args);
+        };
+
+        console.error = (...args) => {
+            originalError.apply(console, args);
+            addToConsole('error', ...args);
+        };
+
+        console.warn = (...args) => {
+            originalWarn.apply(console, args);
+            addToConsole('warn', ...args);
+        };
+
+        // Test functions
+        function testStep1() {
+            const result = document.getElementById('step1-result');
+            result.innerHTML = '<p>Testing navigation to selection page...</p>';
+            
+            setTimeout(() => {
+                try {
+                    window.location.href = 'selection.html';
+                } catch (error) {
+                    result.innerHTML = `<p class="error">Error: ${error.message}</p>`;
+                    console.error('Step 1 failed:', error);
+                }
+            }, 1000);
+        }
+
+        function testStep2() {
+            const result = document.getElementById('step2-result');
+            result.innerHTML = '<p>Testing direct navigation to Aadhar verification...</p>';
+            
+            setTimeout(() => {
+                try {
+                    window.location.href = 'aadhar-verification.html';
+                } catch (error) {
+                    result.innerHTML = `<p class="error">Error: ${error.message}</p>`;
+                    console.error('Step 2 failed:', error);
+                }
+            }, 1000);
+        }
+
+        function testStep3() {
+            const result = document.getElementById('step3-result');
+            
+            // Check for common JavaScript issues
+            const checks = [
+                { name: 'window.Medikiosk exists', test: () => typeof window.Medikiosk !== 'undefined' },
+                { name: 'Medikiosk.utils exists', test: () => window.Medikiosk && window.Medikiosk.utils },
+                { name: 'Speech API available', test: () => 'speechSynthesis' in window },
+                { name: 'Speech Recognition available', test: () => 'webkitSpeechRecognition' in window || 'SpeechRecognition' in window },
+                { name: 'localStorage available', test: () => typeof Storage !== 'undefined' }
+            ];
+
+            let html = '<h4>JavaScript Environment Check:</h4><ul>';
+            checks.forEach(check => {
+                try {
+                    const passed = check.test();
+                    html += `<li style="color: ${passed ? 'green' : 'red'}">${check.name}: ${passed ? 'PASS' : 'FAIL'}</li>`;
+                    console.log(`Check ${check.name}:`, passed ? 'PASS' : 'FAIL');
+                } catch (error) {
+                    html += `<li style="color: red">${check.name}: ERROR - ${error.message}</li>`;
+                    console.error(`Check ${check.name} failed:`, error);
+                }
+            });
+            html += '</ul>';
+
+            result.innerHTML = html;
+        }
+
+        function testStep4() {
+            const result = document.getElementById('step4-result');
+            
+            if (typeof window.Medikiosk === 'undefined') {
+                result.innerHTML = '<p class="error">Medikiosk object not found! This is the main issue.</p>';
+                console.error('Medikiosk object is not defined');
+                return;
+            }
+
+            const medikioskInfo = {
+                exists: true,
+                properties: Object.keys(window.Medikiosk),
+                currentUser: window.Medikiosk.currentUser,
+                voiceEnabled: window.Medikiosk.voiceEnabled,
+                language: window.Medikiosk.language,
+                utilsExists: !!window.Medikiosk.utils,
+                utilsFunctions: window.Medikiosk.utils ? Object.keys(window.Medikiosk.utils) : []
+            };
+
+            result.innerHTML = `
+                <h4>Medikiosk Object Analysis:</h4>
+                <pre>${JSON.stringify(medikioskInfo, null, 2)}</pre>
+            `;
+            console.log('Medikiosk analysis:', medikioskInfo);
+        }
+
+        function testStep5() {
+            const result = document.getElementById('step5-result');
+            const aadhar = document.getElementById('test-aadhar-input').value.replace(/\s/g, '');
+            
+            if (!aadhar || aadhar.length !== 12) {
+                result.innerHTML = '<p class="error">Please enter a valid 12-digit Aadhar number</p>';
+                return;
+            }
+
+            result.innerHTML = '<p>Testing Aadhar verification logic...</p>';
+            
+            try {
+                // Test the verification logic directly
+                const testResult = testAadharVerificationLogic(aadhar);
+                
+                if (testResult.found) {
+                    result.innerHTML = `
+                        <div class="success">
+                            <h4>✅ Patient Found</h4>
+                            <p><strong>Name:</strong> ${testResult.patient.fullName}</p>
+                            <p><strong>Phone:</strong> ${testResult.patient.phoneNumber}</p>
+                            <p><strong>Expected Action:</strong> Redirect to patient-dashboard.html</p>
+                        </div>
+                    `;
+                } else {
+                    result.innerHTML = `
+                        <div class="error">
+                            <h4>❌ Patient Not Found</h4>
+                            <p><strong>Expected Action:</strong> Redirect to patient-registration.html</p>
+                        </div>
+                    `;
+                }
+                
+                console.log('Aadhar verification test result:', testResult);
+                
+            } catch (error) {
+                result.innerHTML = `<p class="error">Verification test failed: ${error.message}</p>`;
+                console.error('Aadhar verification test failed:', error);
+            }
+        }
+
+        function testAadharVerificationLogic(aadharNumber) {
+            // Replicate the exact logic from aadhar-verification.js
+            const doctorDatabase = [
+                {
+                    aadharNumber: '123456789012',
+                    fullName: 'John Doe',
+                    phoneNumber: '9876543210',
+                    email: 'john.doe@email.com',
+                    age: 35,
+                    gender: 'Male',
+                    bloodGroup: 'O+',
+                    bp: '120/80',
+                    weight: '75',
+                    lastVisit: '2024-01-15',
+                    doctorName: 'Dr. Smith',
+                    medicalHistory: ['Hypertension', 'Diabetes']
+                },
+                {
+                    aadharNumber: '987654321098',
+                    fullName: 'Jane Smith',
+                    phoneNumber: '9123456789',
+                    email: 'jane.smith@email.com',
+                    age: 28,
+                    gender: 'Female',
+                    bloodGroup: 'A+',
+                    bp: '110/70',
+                    weight: '65',
+                    lastVisit: '2024-02-10',
+                    doctorName: 'Dr. Johnson',
+                    medicalHistory: ['Allergy to Penicillin']
+                }
+            ];
+            
+            const patient = doctorDatabase.find(p => p.aadharNumber === aadharNumber);
+            
+            if (patient) {
+                return { found: true, patient: patient };
+            }
+            
+            return {
+                found: false,
+                message: 'Aadhar number not found in existing records. You will proceed with new registration.'
+            };
+        }
+
+        // Format Aadhar input
+        document.getElementById('test-aadhar-input').addEventListener('input', function() {
+            let value = this.value.replace(/\D/g, '');
+            if (value.length > 12) value = value.slice(0, 12);
+            
+            if (value.length > 8) {
+                this.value = value.replace(/(\d{4})(\d{4})(\d{4})/, '$1 $2 $3');
+            } else if (value.length > 4) {
+                this.value = value.replace(/(\d{4})(\d{4})/, '$1 $2');
+            } else {
+                this.value = value;
+            }
+        });
+
+        // Load test
+        console.log('Debug flow test page loaded');
+        console.log('Current URL:', window.location.href);
+        console.log('User agent:', navigator.userAgent);
+    </script>
+</body>
+</html>

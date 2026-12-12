@@ -1,0 +1,170 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Restore Patient Data</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 50px auto; padding: 20px; }
+        .btn { padding: 12px 24px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; margin: 10px; }
+        .btn:hover { background: #0056b3; }
+        .result { margin: 20px 0; padding: 15px; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; }
+        .info { background: #d1ecf1; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <h1>🔄 Restore Patient Data - MediKiosk</h1>
+    <p>This will restore sample patient data that was lost during updates.</p>
+    
+    <button class="btn" onclick="restoreSampleData()">🔄 Restore Sample Patients</button>
+    <button class="btn" onclick="checkCurrentData()">📋 Check Current Data</button>
+    <button class="btn" onclick="clearAllData()">🗑️ Clear All Data</button>
+    
+    <div id="result"></div>
+    
+    <script>
+        function restoreSampleData() {
+            const samplePatients = [
+                {
+                    id: "PAT001",
+                    aadharNumber: "123456789012",
+                    personalInfo: {
+                        fullName: "राज कुमार",
+                        aadharNumber: "123456789012",
+                        phoneNumber: "+91 9876543210",
+                        dateOfBirth: "1985-05-15",
+                        gender: "male",
+                        address: "123 Main Street, Delhi",
+                        emergencyContact: "+91 9876543211"
+                    },
+                    vitalSigns: {
+                        bloodPressure: "120/80",
+                        heartRate: "72",
+                        temperature: "98.6",
+                        weight: "70",
+                        height: "175"
+                    },
+                    queueTime: new Date().toISOString(),
+                    status: "waiting",
+                    isActive: false
+                },
+                {
+                    id: "PAT002", 
+                    aadharNumber: "234567890123",
+                    personalInfo: {
+                        fullName: "सुमित्रा देवी",
+                        aadharNumber: "234567890123",
+                        phoneNumber: "+91 8765432109",
+                        dateOfBirth: "1978-08-22",
+                        gender: "female",
+                        address: "456 Park Road, Mumbai",
+                        emergencyContact: "+91 8765432108"
+                    },
+                    vitalSigns: {
+                        bloodPressure: "110/70",
+                        heartRate: "68",
+                        temperature: "98.4",
+                        weight: "60",
+                        height: "165"
+                    },
+                    queueTime: new Date().toISOString(),
+                    status: "waiting",
+                    isActive: false
+                },
+                {
+                    id: "PAT003",
+                    aadharNumber: "345678901234", 
+                    personalInfo: {
+                        fullName: "अमित शर्मा",
+                        aadharNumber: "345678901234",
+                        phoneNumber: "+91 7654321098",
+                        dateOfBirth: "1992-03-10",
+                        gender: "male",
+                        address: "789 Lake View, Bangalore",
+                        emergencyContact: "+91 7654321097"
+                    },
+                    vitalSigns: {
+                        bloodPressure: "118/75",
+                        heartRate: "75",
+                        temperature: "98.7",
+                        weight: "75",
+                        height: "180"
+                    },
+                    queueTime: new Date().toISOString(),
+                    status: "waiting",
+                    isActive: false
+                }
+            ];
+            
+            try {
+                // Save to both queues
+                localStorage.setItem('medikiosk_patient_queue', JSON.stringify(samplePatients));
+                localStorage.setItem('medikiosk_doctor_queue_persistent', JSON.stringify(samplePatients));
+                
+                showResult(`✅ Restored ${samplePatients.length} sample patients!<br><br>
+                    <strong>Sample Aadhar Numbers:</strong><br>
+                    • 123456789012 - राज कुमार<br>
+                    • 234567890123 - सुमित्रा देवी<br>
+                    • 345678901234 - अमित शर्मा<br><br>
+                    You can now test with these Aadhar numbers!`, 'success');
+                    
+                console.log('✅ Restored sample patient data');
+            } catch (error) {
+                showResult('❌ Error restoring data: ' + error.message, 'error');
+            }
+        }
+        
+        function checkCurrentData() {
+            const patientQueue = localStorage.getItem('medikiosk_patient_queue');
+            const doctorQueue = localStorage.getItem('medikiosk_doctor_queue_persistent');
+            const doctorRemarks = localStorage.getItem('medikiosk_doctor_remarks');
+            
+            let result = '<strong>📋 Current Data Status:</strong><br><br>';
+            
+            if (patientQueue) {
+                const patients = JSON.parse(patientQueue);
+                result += `🏥 Patient Queue: ${patients.length} patients<br>`;
+                patients.forEach((p, i) => {
+                    result += `&nbsp;&nbsp;${i+1}. ${p.personalInfo?.fullName || p.name || 'Unknown'} (${p.aadharNumber || p.personalInfo?.aadharNumber || 'No Aadhar'})<br>`;
+                });
+            } else {
+                result += '🏥 Patient Queue: Empty<br>';
+            }
+            
+            if (doctorQueue) {
+                const doctors = JSON.parse(doctorQueue);
+                result += `👨‍⚕️ Doctor Queue: ${doctors.length} patients<br>`;
+            } else {
+                result += '👨‍⚕️ Doctor Queue: Empty<br>';
+            }
+            
+            if (doctorRemarks) {
+                const remarks = JSON.parse(doctorRemarks);
+                const remarkCount = Object.keys(remarks).length;
+                result += `💬 Doctor Remarks: ${remarkCount} responses<br>`;
+            } else {
+                result += '💬 Doctor Remarks: No responses<br>';
+            }
+            
+            showResult(result, 'info');
+        }
+        
+        function clearAllData() {
+            if (confirm('⚠️ This will delete ALL patient data. Are you sure?')) {
+                localStorage.removeItem('medikiosk_patient_queue');
+                localStorage.removeItem('medikiosk_doctor_queue_persistent');
+                localStorage.removeItem('medikiosk_doctor_remarks');
+                localStorage.removeItem('medikiosk_patient_data');
+                localStorage.removeItem('medikiosk_patient_session');
+                
+                showResult('🗑️ All patient data cleared!', 'info');
+            }
+        }
+        
+        function showResult(message, type) {
+            document.getElementById('result').innerHTML = `<div class="result ${type}">${message}</div>`;
+        }
+        
+        console.log('Patient Data Restore Tool loaded');
+    </script>
+</body>
+</html>

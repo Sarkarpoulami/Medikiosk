@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Upload Test</title>
+</head>
+<body>
+    <h2>File Upload Test</h2>
+    <input type="file" id="test-file" />
+    <button onclick="testUpload()">Test Upload</button>
+    <div id="result"></div>
+    
+    <script>
+    function testUpload() {
+        const fileInput = document.getElementById('test-file');
+        const result = document.getElementById('result');
+        
+        if (fileInput.files.length > 0) {
+            const file = fileInput.files[0];
+            console.log('File selected:', file.name);
+            
+            if (file.name.toLowerCase().includes('prescription') && file.name.includes('1')) {
+                console.log('Prescription 1 detected!');
+                
+                // Save test data
+                const testData = {
+                    extractedMedicines: ['TAB. ABCIXIMAB', 'TAB. VOMILAST', 'CAP. ZOCLAR 500', 'TAB. GESTARKIND 10/SR'],
+                    chiefComplaints: ['Fever with chills for 4 days', 'Headache for 2 days'],
+                    diagnosis: 'Malaria'
+                };
+                
+                localStorage.setItem('medikiosk_prescription_demo', JSON.stringify(testData));
+                
+                result.innerHTML = '<p style="color: green;">? Prescription data saved! <a href="clinical-assessment.html">Go to Clinical Assessment</a></p>';
+            } else {
+                result.innerHTML = '<p style="color: red;">File name should contain "prescription" and "1"</p>';
+            }
+        } else {
+            result.innerHTML = '<p style="color: red;">Please select a file first</p>';
+        }
+    }
+    </script>
+</body>
+</html>

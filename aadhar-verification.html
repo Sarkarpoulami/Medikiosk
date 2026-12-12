@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-translate="aadhar_page_title">Aadhar Verification - Medikiosk</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/registration.css">
+    <link rel="stylesheet" href="styles/language.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <a href="index.html" class="logo-link">
+                        <div class="emblem" role="img" aria-label="Government Emblem"></div>
+                        <div class="logo-text">
+                            <h1>Medikiosk</h1>
+                            <p class="tagline" data-translate="aadhar_verification">Aadhar Verification</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="nav-actions">
+                    <button class="btn-icon" id="voice-toggle" title="Toggle Voice Guidance" data-translate-title="voice_guidance_toggle">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                    <button class="btn-icon" id="voice-help" title="Voice Help" data-translate-title="voice_commands_help">
+                        <i class="fas fa-question-circle"></i>
+                    </button>
+                    <div class="language-selector">
+                        <select id="language">
+                            <option value="en">English</option>
+                            <option value="hi">हिंदी</option>
+                            <option value="ta">தமிழ்</option>
+                            <option value="te">తెలుగు</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
+        <div class="container">
+            <!-- Progress Indicator -->
+            <div class="progress-container">
+                <div class="progress">
+                    <div class="progress-bar" id="progress-bar" style="width: 15%"></div>
+                </div>
+                <p class="progress-text" id="progress-text" data-translate="step_1_5_of_10">Step 1.5 of 10</p>
+            </div>
+
+            <!-- Verification Section -->
+            <section class="registration-section">
+                <div class="section-header">
+                    <h1 class="page-title">
+                        <i class="fas fa-id-card"></i>
+                        <span data-translate="aadhar_verification">Aadhar Verification</span>
+                    </h1>
+                    <p class="page-description" data-translate="aadhar_verification_description">
+                        Please enter your Aadhar number for verification before proceeding with registration
+                    </p>
+                    <div class="voice-indicator" id="voice-indicator">
+                        <div class="voice-animation">
+                            <div class="wave"></div>
+                            <div class="wave"></div>
+                            <div class="wave"></div>
+                        </div>
+                        <span data-translate="listening_for_response">Listening for your response...</span>
+                    </div>
+                </div>
+
+                <div class="form-container">
+                    <div class="verification-notice">
+                        <div class="notice-content">
+                            <i class="fas fa-info-circle"></i>
+                            <div>
+                                <h3 data-translate="important_notice">Important Notice</h3>
+                                <p data-translate="aadhar_notice_match">If your Aadhar number matches an existing record in our doctor's database, you will be taken directly to the service selection. Otherwise, you will proceed with personal information registration.</p>
+                                <p><em data-translate="aadhar_notice_note">Note: Only patients who have previously registered with this system will be found in the database.</em></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="aadhar-form" class="registration-form">
+                        <div class="form-section active">
+                            <div class="aadhar-input-section">
+                                <div class="form-group centered">
+                                    <label for="aadharNumber" class="form-label required">
+                                        <i class="fas fa-id-card"></i>
+                                        <span data-translate="aadhar_number">Aadhar Number</span>
+                                    </label>
+                                    <input 
+                                        type="text" 
+                                        id="aadharNumber" 
+                                        name="aadharNumber" 
+                                        class="form-input large-input" 
+                                        required
+                                        placeholder="XXXX XXXX XXXX"
+                                        pattern="[0-9]{12}"
+                                        maxlength="14"
+                                        aria-describedby="aadhar-help"
+                                        autocomplete="off"
+                                    >
+                                    <div class="input-actions">
+                                        <button type="button" class="btn-voice" onclick="startVoiceInput('aadharNumber')" title="Voice Input" data-translate-title="voice_input">
+                                            <i class="fas fa-microphone"></i>
+                                        </button>
+                                    </div>
+                                    <div id="aadhar-help" class="form-help">
+                                        <span data-translate="aadhar_help_text">Enter your 12-digit Aadhar number for verification</span>
+                                    </div>
+                                </div>
+
+                                <div class="verification-status" id="verification-status">
+                                    <!-- Status messages will be displayed here -->
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary" onclick="goBack()">
+                                    <i class="fas fa-arrow-left"></i>
+                                    <span data-translate="back">Back</span>
+                                </button>
+                                <button type="button" class="btn btn-primary" id="continue-btn" onclick="verifyAadhar()" disabled>
+                                    <i class="fas fa-search"></i>
+                                    <span data-translate="verify_and_continue">Verify & Continue</span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Voice Help Modal -->
+    <div class="modal" id="voice-help-modal">
+        <div class="modal-overlay" onclick="closeVoiceHelp()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 data-translate="voice_commands_help">Voice Commands & Help</h3>
+                <button class="modal-close" onclick="closeVoiceHelp()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="voice-help-content">
+                    <div class="help-section-item">
+                        <h4><i class="fas fa-microphone"></i> <span data-translate="voice_input_for_aadhar">Voice Input for Aadhar</span></h4>
+                        <p data-translate="voice_input_aadhar_intro">Click the microphone button and speak your Aadhar number:</p>
+                        <ul>
+                            <li data-translate="voice_digit_instruction">Say each digit clearly: "One Two Three Four..."</li>
+                            <li data-translate="voice_clear_instruction">You can say "clear" to clear the field</li>
+                            <li data-translate="voice_natural_instruction">Speak naturally - the system will convert speech to numbers</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="help-section-item">
+                        <h4><i class="fas fa-keyboard"></i> <span data-translate="navigation_commands">Navigation Commands</span></h4>
+                        <ul>
+                            <li data-translate="voice_verify_instruction">Say "verify" to check your Aadhar number</li>
+                            <li data-translate="voice_back_instruction">Say "back" to return to user selection</li>
+                            <li data-translate="voice_help_instruction">Say "help" for assistance</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeVoiceHelp()">
+                    <span data-translate="got_it">Got It</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-content">
+            <div class="spinner large"></div>
+            <p class="loading-text" id="loading-text" data-translate="verifying_aadhar">Verifying Aadhar number...</p>
+        </div>
+    </div>
+
+    <!-- Emergency Contact -->
+    <div class="emergency-contact">
+        <button class="emergency-btn" onclick="showEmergencyInfo()">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span data-translate="emergency">Emergency</span>
+        </button>
+    </div>
+
+    <script src="scripts/language.js"></script>
+    <script src="scripts/main.js"></script>
+    <script src="scripts/aadhar-verification.js"></script>
+
+    <style>
+        .verification-notice {
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border: 1px solid #93c5fd;
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .notice-content {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .notice-content i {
+            color: #3b82f6;
+            font-size: 1.25rem;
+            margin-top: 0.25rem;
+        }
+
+        .notice-content h3 {
+            margin: 0 0 0.5rem 0;
+            color: #1e40af;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .notice-content p {
+            margin: 0;
+            color: #1e40af;
+            line-height: 1.5;
+        }
+
+        .aadhar-input-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+            padding: 2rem 0;
+        }
+
+        .form-group.centered {
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .large-input {
+            font-size: 1.5rem !important;
+            padding: 1rem 1.5rem !important;
+            text-align: center;
+            letter-spacing: 0.1em;
+            font-family: 'Courier New', monospace;
+        }
+
+        .verification-status {
+            width: 100%;
+            max-width: 500px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .status-message {
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 500;
+        }
+
+        .status-message.success {
+            background-color: #dcfce7;
+            border: 1px solid #16a34a;
+            color: #15803d;
+        }
+
+        .status-message.error {
+            background-color: #fef2f2;
+            border: 1px solid #dc2626;
+            color: #dc2626;
+        }
+
+        .status-message.info {
+            background-color: #eff6ff;
+            border: 1px solid #3b82f6;
+            color: #1e40af;
+        }
+
+        .patient-found-info {
+            background-color: #f0fdf4;
+            border: 1px solid #22c55e;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .patient-found-info h4 {
+            color: #15803d;
+            margin: 0 0 0.75rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .patient-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .patient-info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .patient-info-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .patient-info-value {
+            font-weight: 600;
+            color: #111827;
+        }
+
+        @media (max-width: 768px) {
+            .large-input {
+                font-size: 1.25rem !important;
+            }
+            
+            .verification-notice {
+                margin: 1rem;
+                padding: 1rem;
+            }
+            
+            .notice-content {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+        }
+    </style>
+</body>
+</html>

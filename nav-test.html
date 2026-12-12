@@ -1,0 +1,45 @@
+﻿<!DOCTYPE html>
+<html>
+<head><title>Navigation Test</title></head>
+<body>
+    <h1>Navigation Test</h1>
+    <p>This is a simple test to verify navigation works.</p>
+    
+    <button onclick="testNav1()" style="background: green; color: white; padding: 15px; margin: 10px; font-size: 16px;">
+        Test 1: Go to Clinical Assessment
+    </button>
+    
+    <button onclick="testNav2()" style="background: blue; color: white; padding: 15px; margin: 10px; font-size: 16px;">
+        Test 2: Go to Selection Page  
+    </button>
+    
+    <button onclick="testNav3()" style="background: orange; color: white; padding: 15px; margin: 10px; font-size: 16px;">
+        Test 3: Go to Document Upload
+    </button>
+    
+    <div id="result" style="margin: 20px; padding: 10px; border: 1px solid #ccc;"></div>
+    
+    <script>
+    function testNav1() {
+        document.getElementById('result').innerHTML = 'Attempting to navigate to clinical-assessment.html...';
+        setTimeout(() => {
+            window.location.href = 'clinical-assessment.html';
+        }, 1000);
+    }
+    
+    function testNav2() {
+        document.getElementById('result').innerHTML = 'Attempting to navigate to selection.html...';
+        setTimeout(() => {
+            window.location.href = 'selection.html';
+        }, 1000);
+    }
+    
+    function testNav3() {
+        document.getElementById('result').innerHTML = 'Attempting to navigate to document-upload.html...';
+        setTimeout(() => {
+            window.location.href = 'document-upload.html';
+        }, 1000);
+    }
+    </script>
+</body>
+</html>

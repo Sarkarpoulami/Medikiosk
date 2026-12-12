@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review Complete - Medikiosk</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/landing.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <a href="index.html" class="logo-link">
+                        <div class="emblem" role="img" aria-label="Government Emblem"></div>
+                        <div class="logo-text">
+                            <h1>Medikiosk</h1>
+                            <p class="tagline">Review Complete</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <section class="completion-section" style="max-width: 800px; margin: 4rem auto; text-align: center; background: white; padding: 3rem; border-radius: 1.5rem; box-shadow: 0 20px 40px rgba(0,0,0,0.1);">
+                
+                <div class="completion-icon" style="width: 120px; height: 120px; background: linear-gradient(135deg, var(--accent-color), var(--accent-light)); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 2rem; color: white; font-size: 3rem; animation: successPulse 2s infinite;">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+
+                <h1 style="color: var(--gray-800); margin-bottom: 1rem; font-size: 2.5rem;">Review Successfully Completed!</h1>
+                
+                <p style="font-size: 1.2rem; color: var(--gray-600); margin-bottom: 2rem; line-height: 1.6;">
+                    The patient review has been completed and the treatment plan has been finalized. 
+                    The patient will receive a summary of the consultation and next steps.
+                </p>
+
+                <div class="completion-details" style="background: var(--light-gray); padding: 2rem; border-radius: 1rem; margin-bottom: 2rem; text-align: left;">
+                    <h3 style="color: var(--gray-800); margin-bottom: 1rem;"><i class="fas fa-clipboard-check"></i> Review Summary</h3>
+                    <div style="display: grid; gap: 0.5rem;">
+                        <p><strong>Review ID:</strong> <span id="review-id">REV_DEMO_001</span></p>
+                        <p><strong>Patient:</strong> <span id="patient-name">Demo Patient</span></p>
+                        <p><strong>Reviewed by:</strong> Dr. Healthcare Provider</p>
+                        <p><strong>Completion Time:</strong> <span id="completion-time"></span></p>
+                        <p><strong>Status:</strong> <span style="color: var(--accent-color); font-weight: 600;">Complete</span></p>
+                    </div>
+                </div>
+
+                <div class="next-steps" style="background: rgba(59, 130, 246, 0.1); padding: 2rem; border-radius: 1rem; margin-bottom: 2rem; text-align: left;">
+                    <h3 style="color: var(--primary-color); margin-bottom: 1rem;"><i class="fas fa-route"></i> Next Steps</h3>
+                    <ul style="color: var(--gray-700); line-height: 1.8;">
+                        <li>Patient will receive treatment summary via SMS/Email</li>
+                        <li>Prescription (if any) will be available at the pharmacy</li>
+                        <li>Follow-up appointment scheduled as recommended</li>
+                        <li>All documentation saved to patient medical record</li>
+                    </ul>
+                </div>
+
+                <div class="action-buttons" style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                    <button class="btn btn-secondary" onclick="viewPatientSummary()" style="min-width: 200px;">
+                        <i class="fas fa-file-medical"></i>
+                        View Patient Summary
+                    </button>
+                    <button class="btn btn-primary" onclick="startNewReview()" style="min-width: 200px;">
+                        <i class="fas fa-plus"></i>
+                        New Patient Review
+                    </button>
+                </div>
+
+                <div class="completion-footer" style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--gray-200); color: var(--gray-500); font-size: 0.9rem;">
+                    <p>Thank you for using Medikiosk Digital Health Services</p>
+                    <p>All patient data is securely stored and HIPAA compliant</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load review data and populate fields
+            loadReviewData();
+        });
+
+        function loadReviewData() {
+            const finalReview = localStorage.getItem('medikiosk_final_review');
+            const patientData = JSON.parse(localStorage.getItem('medikiosk_patient_data') || '{}');
+            
+            // Set completion time
+            document.getElementById('completion-time').textContent = new Date().toLocaleString();
+            
+            // Set patient name if available
+            if (patientData.fullName) {
+                document.getElementById('patient-name').textContent = patientData.fullName;
+            }
+
+            // Generate review ID if not available
+            if (finalReview) {
+                try {
+                    const reviewData = JSON.parse(finalReview);
+                    if (reviewData.physicianReview && reviewData.physicianReview.reviewId) {
+                        document.getElementById('review-id').textContent = reviewData.physicianReview.reviewId;
+                    }
+                } catch (error) {
+                    console.error('Error loading review data:', error);
+                }
+            }
+        }
+
+        function viewPatientSummary() {
+            // In a real application, this would open a detailed patient summary
+            alert('Patient summary would be displayed here. This would include the complete medical record, treatment plan, and follow-up instructions.');
+        }
+
+        function startNewReview() {
+            if (confirm('Start a new patient review? This will clear the current session.')) {
+                // Clear all session data
+                localStorage.removeItem('medikiosk_patient_data');
+                localStorage.removeItem('medikiosk_clinical_assessment');
+                localStorage.removeItem('medikiosk_final_review');
+                localStorage.removeItem('medikiosk_physician_draft');
+                
+                // Redirect to selection page
+                window.location.href = 'selection.html';
+            }
+        }
+    </script>
+
+    <style>
+        @keyframes successPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 20px rgba(5, 150, 105, 0.3);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 40px rgba(5, 150, 105, 0.5);
+            }
+        }
+
+        .btn {
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .completion-section {
+                margin: 2rem auto !important;
+                padding: 2rem !important;
+            }
+        }
+    </style>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Login - Medikiosk</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/registration.css">
+    <link rel="stylesheet" href="styles/language.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <a href="index.html" class="logo-link">
+                        <div class="emblem" role="img" aria-label="Government Emblem"></div>
+                        <div class="logo-text">
+                            <h1>Medikiosk</h1>
+                            <p class="tagline">Healthcare Provider Login</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <section class="registration-section">
+                <div class="section-header">
+                    <h1 class="page-title">
+                        <i class="fas fa-user-md"></i>
+                        Healthcare Provider Login
+                    </h1>
+                    <p class="page-description">
+                        Access the physician dashboard to review patient information
+                    </p>
+                </div>
+
+                <div class="form-container">
+                    <form class="registration-form">
+                        <div class="form-section active">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="doctor-id" class="form-label required">
+                                        <i class="fas fa-id-badge"></i>
+                                        Medical License ID
+                                    </label>
+                                    <input 
+                                        type="text" 
+                                        id="doctor-id" 
+                                        class="form-input" 
+                                        required
+                                        placeholder="Enter your medical license ID"
+                                    >
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="password" class="form-label required">
+                                        <i class="fas fa-key"></i>
+                                        Password
+                                    </label>
+                                    <input 
+                                        type="password" 
+                                        id="password" 
+                                        class="form-input" 
+                                        required
+                                        placeholder="Enter your password"
+                                    >
+                                    <div class="input-actions">
+                                        <button type="button" class="btn-toggle-password" onclick="togglePassword('password')" title="Show/Hide Password">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary" onclick="goBack()">
+                                    <i class="fas fa-arrow-left"></i>
+                                    Back
+                                </button>
+                                <button type="button" class="btn btn-primary" onclick="loginDoctor()">
+                                    <i class="fas fa-sign-in-alt"></i>
+                                    Login to Dashboard
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="demo-info" style="margin-top: 2rem; padding: 1.5rem; background: rgba(59, 130, 246, 0.1); border-radius: 12px; border: 2px solid rgba(59, 130, 246, 0.2);">
+                        <h3 style="margin-bottom: 1rem; color: var(--primary-color);"><i class="fas fa-info-circle"></i> Demo Access</h3>
+                        <p><strong>License ID:</strong> DR001234</p>
+                        <p><strong>Password:</strong> demo123</p>
+                        <p style="font-size: 0.9rem; color: var(--gray-600); margin-bottom: 0;">Use these credentials for demonstration purposes</p>
+                    </div>
+
+                    <div class="demo-info" style="margin-top: 2rem; padding: 1.5rem; background: rgba(59, 130, 246, 0.1); border-radius: 12px; border: 2px solid rgba(59, 130, 246, 0.2);">
+                        <h3 style="margin-bottom: 1rem; color: var(--primary-color);"><i class="fas fa-info-circle"></i> Demo Access</h3>
+                        <p><strong>License ID:</strong> DR001234</p>
+                        <p><strong>Password:</strong> demo123</p>
+                        <p style="font-size: 0.9rem; color: var(--gray-600); margin-bottom: 0;">Use these credentials for demonstration purposes</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-content">
+            <div class="spinner large"></div>
+            <p class="loading-text">Authenticating...</p>
+        </div>
+    </div>
+
+    <script src="scripts/main.js"></script>
+    <script>
+        function togglePassword(fieldId) {
+            const field = document.getElementById(fieldId);
+            const button = field.parentElement.querySelector('.btn-toggle-password');
+            const icon = button.querySelector('i');
+            
+            if (field.type === 'password') {
+                field.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                field.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+
+        function goBack() {
+            window.location.href = 'selection.html';
+        }
+
+        function loginDoctor() {
+            const doctorId = document.getElementById('doctor-id').value;
+            const password = document.getElementById('password').value;
+
+            if (!doctorId || !password) {
+                alert('Please enter both License ID and Password');
+                return;
+            }
+
+            showLoadingOverlay();
+
+            // Simple demo authentication
+            setTimeout(() => {
+                if (doctorId === 'DR001234' && password === 'demo123') {
+                    // Store session
+                    localStorage.setItem('medikiosk_physician_session', JSON.stringify({
+                        doctorId: doctorId,
+                        loginTime: new Date().toISOString()
+                    }));
+                    
+                    window.location.href = 'doctor-dashboard.html';
+                } else {
+                    hideLoadingOverlay();
+                    alert('Invalid credentials. Please use the demo credentials provided.');
+                }
+            }, 2000);
+        }
+
+        function showLoadingOverlay() {
+            document.getElementById('loading-overlay').classList.add('active');
+        }
+
+        function hideLoadingOverlay() {
+            document.getElementById('loading-overlay').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
+
+
+

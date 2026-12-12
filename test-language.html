@@ -1,0 +1,168 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-translate="document_upload">Document Upload - Medikiosk</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid #e9ecef; }
+        .language-selector select { padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; }
+        .section { margin: 25px 0; padding: 20px; border: 1px solid #dee2e6; border-radius: 8px; background: #f8f9fa; }
+        .form-group { margin: 15px 0; }
+        label { display: block; margin-bottom: 5px; font-weight: 500; }
+        input, button { padding: 10px 15px; border: 1px solid #ced4da; border-radius: 6px; font-size: 14px; }
+        button { background: #007bff; color: white; cursor: pointer; border: none; }
+        button:hover { background: #0056b3; }
+        .demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px; }
+        .demo-card { padding: 15px; border: 1px solid #dee2e6; border-radius: 8px; background: white; text-align: center; }
+        .demo-card i { font-size: 24px; margin-bottom: 10px; color: #007bff; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 6px; }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        h1, h2, h3 { color: #333; }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1 data-translate="upload_medical_documents">Upload Medical Documents</h1>
+                <p data-translate="upload_medical_documents_description">Upload your prescriptions, lab reports, and other medical documents for better assessment</p>
+            </div>
+            <div class="language-selector">
+                <select id="language">
+                    <option value="en">English</option>
+                    <option value="hi">हिंदी</option>
+                    <option value="ta">தமிழ்</option>
+                    <option value="te">తెలుగు</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2 data-translate="select_document_type">Select Document Type</h2>
+            <div class="demo-grid">
+                <div class="demo-card">
+                    <i class="fas fa-prescription-bottle-alt"></i>
+                    <h3 data-translate="prescriptions">Prescriptions</h3>
+                    <p data-translate="prescriptions_description">Previous doctor prescriptions and medication lists</p>
+                    <span class="badge" data-translate="most_common">Most Common</span>
+                </div>
+                <div class="demo-card">
+                    <i class="fas fa-flask"></i>
+                    <h3 data-translate="lab_reports">Lab Reports</h3>
+                    <p data-translate="lab_reports_description">Blood tests, urine tests, imaging results, pathology reports</p>
+                </div>
+                <div class="demo-card">
+                    <i class="fas fa-file-medical-alt"></i>
+                    <h3 data-translate="discharge_summary">Discharge Summary</h3>
+                    <p data-translate="discharge_summary_description">Hospital discharge summaries and treatment records</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2 data-translate="upload_methods">Upload Methods</h2>
+            <div class="form-group">
+                <label data-translate="choose_files">Choose Files</label>
+                <input type="file" multiple>
+                <p data-translate="supported_formats">Supports: JPG, PNG, PDF, TIFF</p>
+            </div>
+            <div class="form-group">
+                <button data-translate-button="start_camera" onclick="testVoice()">
+                    <i class="fas fa-camera"></i> Start Camera
+                </button>
+                <button data-translate-button="capture_photo">
+                    <i class="fas fa-camera-retro"></i> Capture Photo
+                </button>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Aadhar Verification Demo</h2>
+            <div class="form-group">
+                <label data-translate="aadhar_number">Aadhar Number</label>
+                <input type="text" data-translate-placeholder="aadhar_help_text" placeholder="Enter your 12-digit Aadhar number for verification">
+            </div>
+            <button data-translate-button="verify_and_continue">
+                <i class="fas fa-check"></i> Verify & Continue
+            </button>
+        </div>
+
+        <div class="section">
+            <h2>Action Buttons</h2>
+            <button data-translate-button="continue" onclick="testLanguageSwitch()">
+                <i class="fas fa-arrow-right"></i> Continue
+            </button>
+            <button data-translate-button="back">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <button data-translate-button="help">
+                <i class="fas fa-question-circle"></i> Help
+            </button>
+        </div>
+
+        <div id="status" class="status info">
+            <span data-translate="language_changed">Language changed successfully</span>
+        </div>
+    </div>
+
+    <script src="scripts/language.js"></script>
+    <script src="scripts/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Language test page loaded');
+            
+            // Setup language dropdown
+            const languageSelect = document.getElementById('language');
+            if (languageSelect && window.LanguageManager) {
+                languageSelect.value = window.LanguageManager.getCurrentLanguage();
+                
+                languageSelect.addEventListener('change', function() {
+                    const selectedLanguage = this.value;
+                    console.log('Language changed to:', selectedLanguage);
+                    
+                    if (window.LanguageManager.setLanguage(selectedLanguage)) {
+                        showStatus('Language successfully changed to: ' + window.LanguageManager.supportedLanguages[selectedLanguage].nativeName);
+                        
+                        // Test voice announcement
+                        if (window.Medikiosk && window.Medikiosk.utils) {
+                            setTimeout(() => {
+                                const message = window.LanguageManager.translate('language_changed');
+                                window.Medikiosk.utils.speak(message);
+                            }, 500);
+                        }
+                    }
+                });
+            }
+            
+            // Initialize language system
+            if (window.LanguageManager) {
+                window.LanguageManager.updatePageText();
+            }
+        });
+        
+        function showStatus(message) {
+            const status = document.getElementById('status');
+            status.innerHTML = '<i class="fas fa-check-circle"></i> ' + message;
+            status.className = 'status success';
+        }
+        
+        function testLanguageSwitch() {
+            alert('Current language: ' + (window.LanguageManager ? window.LanguageManager.supportedLanguages[window.LanguageManager.getCurrentLanguage()].nativeName : 'Unknown'));
+        }
+        
+        function testVoice() {
+            if (window.Medikiosk && window.Medikiosk.utils) {
+                const message = window.LanguageManager ? window.LanguageManager.translate('camera_capture') : 'Camera capture';
+                window.Medikiosk.utils.speak(message);
+            } else {
+                alert('Voice system not available');
+            }
+        }
+    </script>
+</body>
+</html>

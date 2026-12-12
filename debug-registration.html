@@ -1,0 +1,210 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Patient Registration Flow</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 20px auto; padding: 20px; }
+        .btn { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; margin: 5px; }
+        .result { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <h1>🐛 Debug Patient Registration Flow</h1>
+    
+    <h3>Step 1: Check Current Queue</h3>
+    <button class="btn" onclick="checkQueue()">📋 Check Patient Queue</button>
+    
+    <h3>Step 2: Test Aadhar Verification</h3>
+    <input type="text" id="testAadhar" placeholder="Enter test Aadhar (e.g., 111222333444)" maxlength="14">
+    <button class="btn" onclick="testAadharVerification()">🔍 Test Aadhar</button>
+    
+    <h3>Step 3: Simulate New Patient Registration</h3>
+    <button class="btn" onclick="simulateRegistration()">👤 Simulate Registration</button>
+    
+    <h3>Step 4: Clear All Data</h3>
+    <button class="btn" onclick="clearData()">🗑️ Clear Data</button>
+    
+    <div id="result"></div>
+    
+    <script>
+        function checkQueue() {
+            const patientQueue = localStorage.getItem('medikiosk_patient_queue');
+            const doctorQueue = localStorage.getItem('medikiosk_doctor_queue_persistent');
+            
+            let result = '<h4>📋 Current Queue Status:</h4>';
+            
+            if (patientQueue) {
+                const patients = JSON.parse(patientQueue);
+                result += `<strong>Patient Queue:</strong> ${patients.length} patients<br>`;
+                patients.forEach((p, i) => {
+                    result += `${i+1}. ${p.name || p.personalInfo?.fullName || 'Unknown'} - ${p.aadharNumber || p.personalInfo?.aadharNumber}<br>`;
+                });
+            } else {
+                result += '<strong>Patient Queue:</strong> EMPTY ❌<br>';
+            }
+            
+            if (doctorQueue) {
+                const doctors = JSON.parse(doctorQueue);
+                result += `<br><strong>Doctor Queue:</strong> ${doctors.length} patients<br>`;
+            } else {
+                result += '<br><strong>Doctor Queue:</strong> EMPTY ❌<br>';
+            }
+            
+            showResult(result, 'info');
+        }
+        
+        function testAadharVerification() {
+            const aadhar = document.getElementById('testAadhar').value.replace(/\s/g, '');
+            if (aadhar.length !== 12) {
+                showResult('❌ Please enter a 12-digit Aadhar number', 'error');
+                return;
+            }
+            
+            // Same logic as aadhar-verification.html
+            let patient = null;
+            
+            try {
+                const sources = ['medikiosk_patient_queue', 'medikiosk_doctor_queue_persistent', 'medikiosk_patient_data'];
+                
+                for (const source of sources) {
+                    const data = localStorage.getItem(source);
+                    if (!data) continue;
+                    
+                    const parsed = JSON.parse(data);
+                    
+                    if (Array.isArray(parsed)) {
+                        patient = parsed.find(p => {
+                            const storedAadhar = (p.aadharNumber || (p.personalInfo && p.personalInfo.aadharNumber) || '').replace(/\s/g, '');
+                            return storedAadhar === aadhar;
+                        });
+                    } else if (parsed.personalInfo && parsed.personalInfo.aadharNumber) {
+                        if (parsed.personalInfo.aadharNumber.replace(/\s/g, '') === aadhar) {
+                            patient = parsed;
+                        }
+                    } else if (parsed.aadharNumber && parsed.aadharNumber.replace(/\s/g, '') === aadhar) {
+                        patient = parsed;
+                    }
+                    
+                    if (patient) break;
+                }
+            } catch (error) {
+                console.error('Error checking patient records:', error);
+            }
+            
+            if (patient) {
+                showResult(`✅ <strong>EXISTING PATIENT FOUND:</strong><br>
+                    Name: ${patient.name || patient.personalInfo?.fullName}<br>
+                    Aadhar: ${aadhar}<br>
+                    → Should redirect to patient-services.html`, 'success');
+            } else {
+                showResult(`❌ <strong>NEW PATIENT:</strong><br>
+                    Aadhar: ${aadhar} not found<br>
+                    → Should redirect to patient-registration.html<br>
+                    → After registration, should be added to queue automatically`, 'error');
+                    
+                // Store the Aadhar for registration
+                localStorage.setItem('medikiosk_registration_aadhar', aadhar);
+            }
+        }
+        
+        function simulateRegistration() {
+            const testAadhar = document.getElementById('testAadhar').value.replace(/\s/g, '') || '111222333444';
+            
+            // Simulate the registration data
+            const registrationData = {
+                personalInfo: {
+                    fullName: 'Test Patient',
+                    aadharNumber: testAadhar,
+                    phoneNumber: '+91 9999999999',
+                    dateOfBirth: '1990-01-01',
+                    gender: 'male',
+                    address: 'Test Address',
+                    emergencyContact: '+91 8888888888'
+                },
+                medicalInfo: {
+                    bloodGroup: 'O+',
+                    allergies: 'None',
+                    medications: 'None',
+                    medicalHistory: 'None'
+                },
+                registrationDate: new Date().toISOString()
+            };
+            
+            // Call the same function as registration form
+            try {
+                // Get existing queue
+                const existingQueue = JSON.parse(localStorage.getItem('medikiosk_patient_queue') || '[]');
+                
+                // Create queue entry
+                const queueEntry = {
+                    id: Date.now(),
+                    name: registrationData.personalInfo.fullName,
+                    aadharNumber: registrationData.personalInfo.aadharNumber,
+                    phone: registrationData.personalInfo.phoneNumber,
+                    type: 'New Patient Registration',
+                    status: 'Registration Completed',
+                    timestamp: new Date().toLocaleString(),
+                    registrationDate: registrationData.registrationDate,
+                    source: 'Debug Test',
+                    personalInfo: registrationData.personalInfo,
+                    medicalInfo: registrationData.medicalInfo
+                };
+                
+                // Add to queue
+                existingQueue.push(queueEntry);
+                localStorage.setItem('medikiosk_patient_queue', JSON.stringify(existingQueue));
+                
+                // Also add to persistent doctor queue
+                const persistentQueue = JSON.parse(localStorage.getItem('medikiosk_doctor_queue_persistent') || '[]');
+                persistentQueue.push(queueEntry);
+                localStorage.setItem('medikiosk_doctor_queue_persistent', JSON.stringify(persistentQueue));
+                
+                showResult(`✅ <strong>REGISTRATION SIMULATED:</strong><br>
+                    Patient: ${registrationData.personalInfo.fullName}<br>
+                    Aadhar: ${testAadhar}<br>
+                    ✅ Added to patient queue<br>
+                    ✅ Added to doctor queue<br>
+                    → Check doctor dashboard now!`, 'success');
+                    
+            } catch (error) {
+                showResult('❌ Registration simulation failed: ' + error.message, 'error');
+            }
+        }
+        
+        function clearData() {
+            if (confirm('Clear all patient data?')) {
+                localStorage.removeItem('medikiosk_patient_queue');
+                localStorage.removeItem('medikiosk_doctor_queue_persistent');
+                localStorage.removeItem('medikiosk_patient_data');
+                localStorage.removeItem('medikiosk_patient_session');
+                localStorage.removeItem('medikiosk_registration_aadhar');
+                
+                showResult('🗑️ All data cleared!', 'info');
+            }
+        }
+        
+        function showResult(message, type) {
+            document.getElementById('result').innerHTML = `<div class="result ${type}">${message}</div>`;
+        }
+        
+        // Auto-format Aadhar input
+        document.getElementById('testAadhar').addEventListener('input', function() {
+            let value = this.value.replace(/\D/g, '');
+            if (value.length > 12) value = value.slice(0, 12);
+            
+            if (value.length > 8) {
+                this.value = value.replace(/(\d{4})(\d{4})(\d{4})/, '$1 $2 $3');
+            } else if (value.length > 4) {
+                this.value = value.replace(/(\d{4})(\d{4})/, '$1 $2');
+            } else {
+                this.value = value;
+            }
+        });
+        
+        console.log('Debug patient registration flow loaded');
+    </script>
+</body>
+</html>

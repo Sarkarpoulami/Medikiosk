@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test OCR Implementation</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ccc; border-radius: 8px; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 4px; }
+        .success { background-color: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+        .error { background-color: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        .info { background-color: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460; }
+        #results { margin-top: 20px; padding: 15px; background-color: #f8f9fa; border-radius: 4px; white-space: pre-wrap; }
+        input[type="file"] { margin: 10px 0; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>OCR Implementation Test</h1>
+        
+        <div class="test-section">
+            <h2>1. Library Availability Test</h2>
+            <button onclick="testLibraries()">Test Libraries</button>
+            <div id="library-status"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>2. Voice System Test</h2>
+            <button onclick="testVoiceSystem()">Test Voice System</button>
+            <div id="voice-status"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>3. OCR Processing Test</h2>
+            <input type="file" id="test-file" accept="image/*,application/pdf">
+            <button onclick="testOCR()">Test OCR</button>
+            <div id="ocr-progress"></div>
+            <div id="ocr-results"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>4. Patient Database Test</h2>
+            <input type="text" id="test-aadhar" placeholder="Enter Aadhar number to test">
+            <button onclick="testPatientDatabase()">Test Database</button>
+            <div id="database-results"></div>
+        </div>
+        
+        <div id="results"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="scripts/language.js"></script>
+    <script src="scripts/main.js"></script>
+
+    <script>
+        function log(message, type = 'info') {
+            const results = document.getElementById('results');
+            results.innerHTML += `<div class="${type}">[${new Date().toLocaleTimeString()}] ${message}</div>`;
+            console.log(message);
+        }
+
+        function testLibraries() {
+            const status = document.getElementById('library-status');
+            let html = '';
+            
+            // Test Tesseract.js
+            if (typeof window.Tesseract !== 'undefined') {
+                html += '<div class="status success">✓ Tesseract.js loaded successfully</div>';
+                log('Tesseract.js is available', 'success');
+            } else {
+                html += '<div class="status error">✗ Tesseract.js not loaded</div>';
+                log('Tesseract.js not available', 'error');
+            }
+            
+            // Test PDF.js
+            if (typeof window.pdfjsLib !== 'undefined') {
+                html += '<div class="status success">✓ PDF.js loaded successfully</div>';
+                log('PDF.js is available', 'success');
+            } else {
+                html += '<div class="status error">✗ PDF.js not loaded</div>';
+                log('PDF.js not available', 'error');
+            }
+            
+            // Test Medikiosk
+            if (typeof window.Medikiosk !== 'undefined') {
+                html += '<div class="status success">✓ Medikiosk system loaded</div>';
+                log('Medikiosk system is available', 'success');
+                
+                if (Medikiosk.utils) {
+                    html += '<div class="status success">✓ Medikiosk.utils available</div>';
+                } else {
+                    html += '<div class="status error">✗ Medikiosk.utils not available</div>';
+                }
+            } else {
+                html += '<div class="status error">✗ Medikiosk system not loaded</div>';
+                log('Medikiosk system not available', 'error');
+            }
+            
+            status.innerHTML = html;
+        }
+
+        function testVoiceSystem() {
+            const status = document.getElementById('voice-status');
+            let html = '';
+            
+            if (typeof window.Medikiosk !== 'undefined' && Medikiosk.utils) {
+                html += '<div class="status success">✓ Medikiosk voice system loaded</div>';
+                
+                // Test speech synthesis
+                if ('speechSynthesis' in window) {
+                    html += '<div class="status success">✓ Speech synthesis available</div>';
+                    
+                    // Test speaking
+                    try {
+                        Medikiosk.utils.speak("Voice system test successful!", { rate: 1.0 });
+                        html += '<div class="status success">✓ Text-to-speech working</div>';
+                    } catch (error) {
+                        html += `<div class="status error">✗ Text-to-speech error: ${error.message}</div>`;
+                    }
+                } else {
+                    html += '<div class="status error">✗ Speech synthesis not available</div>';
+                }
+                
+                // Test speech recognition
+                if (Medikiosk.recognition) {
+                    html += '<div class="status success">✓ Speech recognition available</div>';
+                } else {
+                    html += '<div class="status error">✗ Speech recognition not available</div>';
+                }
+                
+                log('Voice system test completed', 'info');
+            } else {
+                html += '<div class="status error">✗ Medikiosk voice system not available</div>';
+                log('Voice system test failed - Medikiosk not available', 'error');
+            }
+            
+            status.innerHTML = html;
+        }
+
+        async function testOCR() {
+            const fileInput = document.getElementById('test-file');
+            const progress = document.getElementById('ocr-progress');
+            const results = document.getElementById('ocr-results');
+            
+            if (!fileInput.files.length) {
+                results.innerHTML = '<div class="status error">Please select a file first</div>';
+                return;
+            }
+            
+            const file = fileInput.files[0];
+            log(`Starting OCR test with file: ${file.name}`, 'info');
+            
+            progress.innerHTML = '<div class="status info">Processing... Please wait</div>';
+            
+            try {
+                // Test OCR processing similar to document-upload.js
+                const worker = await Tesseract.createWorker('eng', 1, {
+                    logger: message => {
+                        console.log('Tesseract log:', message);
+                        if (message.status) {
+                            progress.innerHTML = `<div class="status info">OCR: ${message.status} (${Math.round(message.progress * 100)}%)</div>`;
+                        }
+                    }
+                });
+                
+                const result = await worker.recognize(file);
+                await worker.terminate();
+                
+                const extractedText = result.data.text;
+                const confidence = result.data.confidence;
+                
+                results.innerHTML = `
+                    <div class="status success">✓ OCR completed successfully!</div>
+                    <div class="status info">Confidence: ${Math.round(confidence)}%</div>
+                    <div class="status info">Text length: ${extractedText.length} characters</div>
+                    <h4>Extracted Text:</h4>
+                    <div style="border: 1px solid #ccc; padding: 10px; background: white; white-space: pre-wrap; max-height: 200px; overflow-y: auto;">
+                        ${extractedText || '[No text detected]'}
+                    </div>
+                `;
+                
+                log(`OCR test successful - confidence: ${Math.round(confidence)}%, text length: ${extractedText.length}`, 'success');
+                
+            } catch (error) {
+                results.innerHTML = `<div class="status error">✗ OCR failed: ${error.message}</div>`;
+                log(`OCR test failed: ${error.message}`, 'error');
+            }
+            
+            progress.innerHTML = '';
+        }
+
+        function testPatientDatabase() {
+            const aadharInput = document.getElementById('test-aadhar');
+            const results = document.getElementById('database-results');
+            
+            const aadharNumber = aadharInput.value.replace(/\s/g, '');
+            
+            if (!aadharNumber || aadharNumber.length !== 12) {
+                results.innerHTML = '<div class="status error">Please enter a valid 12-digit Aadhar number</div>';
+                return;
+            }
+            
+            log(`Testing patient database with Aadhar: ${aadharNumber}`, 'info');
+            
+            try {
+                // Get the patient queue (all registered patients)
+                const queueStr = localStorage.getItem('medikiosk_patient_queue');
+                console.log('Patient queue from localStorage:', queueStr);
+                
+                if (queueStr) {
+                    const patientQueue = JSON.parse(queueStr);
+                    
+                    // Find patient by Aadhar number
+                    const patient = patientQueue.find(p => {
+                        const storedAadhar = p.aadharNumber ? p.aadharNumber.replace(/\s/g, '') : '';
+                        return storedAadhar === aadharNumber;
+                    });
+                    
+                    if (patient) {
+                        results.innerHTML = `
+                            <div class="status success">✓ Patient found in database!</div>
+                            <div style="margin-top: 10px; padding: 10px; border: 1px solid #28a745; background: #d4edda;">
+                                <strong>Patient Details:</strong><br>
+                                Name: ${patient.fullName}<br>
+                                Phone: ${patient.phoneNumber}<br>
+                                Age: ${patient.age}<br>
+                                Blood Group: ${patient.bloodGroup}<br>
+                                BP: ${patient.bp || 'N/A'}<br>
+                                Weight: ${patient.weight || 'N/A'}<br>
+                            </div>
+                        `;
+                        log(`Patient found: ${patient.fullName}`, 'success');
+                    } else {
+                        results.innerHTML = '<div class="status info">Patient not found in database (new registration required)</div>';
+                        log('Patient not found in database', 'info');
+                    }
+                } else {
+                    results.innerHTML = '<div class="status info">No patient database found (empty)</div>';
+                    log('No patient database found', 'info');
+                }
+                
+            } catch (error) {
+                results.innerHTML = `<div class="status error">Database test failed: ${error.message}</div>`;
+                log(`Database test failed: ${error.message}`, 'error');
+            }
+        }
+
+        // Auto-run library test on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                testLibraries();
+                log('Test page loaded and ready', 'success');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

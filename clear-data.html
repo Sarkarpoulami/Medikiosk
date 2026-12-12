@@ -1,0 +1,36 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Clear System Data</title>
+</head>
+<body>
+    <h1>Clear All Patient Data</h1>
+    <button onclick="clearAll()">Clear Everything</button>
+    <div id="result"></div>
+    
+    <script>
+        function clearAll() {
+            // Clear ALL localStorage keys related to patients
+            const keysToRemove = [
+                'medikiosk_patient_queue',
+                'medikiosk_doctor_queue_persistent', 
+                'medikiosk_patient_data',
+                'medikiosk_patient_session',
+                'medikiosk_registration_aadhar',
+                'medikiosk_existing_patient',
+                'medikiosk_doctor_remarks'
+            ];
+            
+            keysToRemove.forEach(key => {
+                localStorage.removeItem(key);
+                console.log('Removed:', key);
+            });
+            
+            document.getElementById('result').innerHTML = '✅ All patient data cleared!<br>Now try entering your Aadhar again.';
+        }
+        
+        // Auto-clear on page load
+        clearAll();
+    </script>
+</body>
+</html>

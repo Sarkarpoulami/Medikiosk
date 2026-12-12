@@ -1,0 +1,233 @@
+﻿<!-- Add this script right before </body> in aadhar-verification.html -->
+<script>
+// Complete Language & Navigation Fix
+console.log('Loading complete language and navigation fix...');
+
+// Enhanced Language Fix
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(() => {
+        fixLanguageAndNavigation();
+    }, 1000);
+});
+
+function fixLanguageAndNavigation() {
+    console.log('Fixing language and navigation...');
+    
+    // Language Fix
+    if (window.LanguageManager) {
+        // Force page translation
+        window.LanguageManager.updatePageText();
+        
+        // Setup language dropdown
+        const languageDropdown = document.getElementById('language');
+        if (languageDropdown) {
+            languageDropdown.value = window.LanguageManager.getCurrentLanguage();
+            
+            // Remove existing listeners
+            languageDropdown.removeEventListener('change', handleLanguageChangeFixed);
+            languageDropdown.addEventListener('change', handleLanguageChangeFixed);
+            
+            console.log('Language dropdown setup complete');
+        }
+        
+        // Add missing translations for form elements
+        addMissingTranslations();
+        
+    } else {
+        console.error('LanguageManager not found');
+    }
+    
+    console.log('Language and navigation fix complete');
+}
+
+function handleLanguageChangeFixed(event) {
+    const selectedLang = event.target.value;
+    console.log('Language changed to:', selectedLang);
+    
+    if (window.LanguageManager) {
+        const success = window.LanguageManager.setLanguage(selectedLang);
+        
+        if (success) {
+            console.log('Language change successful');
+            
+            // Force update all elements
+            window.LanguageManager.updatePageText();
+            addMissingTranslations();
+            
+            // Update voice
+            if (window.Medikiosk && window.Medikiosk.recognition) {
+                window.Medikiosk.recognition.lang = window.LanguageManager.getVoiceLanguage();
+            }
+            
+            // Show notification
+            showLanguageFixNotification(selectedLang);
+            
+            // Voice announcement
+            if (window.Medikiosk && window.Medikiosk.utils && window.Medikiosk.voiceEnabled) {
+                setTimeout(() => {
+                    const langName = window.LanguageManager.supportedLanguages[selectedLang].nativeName;
+                    const message = window.LanguageManager.translate('language_changed') + ' ' + langName;
+                    window.Medikiosk.utils.speak(message);
+                }, 500);
+            }
+        }
+    }
+}
+
+function addMissingTranslations() {
+    // Translate elements that might not have data attributes
+    const translationMap = {
+        'Personal Information': 'personal_information',
+        'Please provide your basic details': 'please_provide_basic_details',
+        'Full Name': 'full_name',
+        'Phone Number': 'phone_number',
+        'Age': 'age',
+        'Email Address (Optional)': 'email_address_optional',
+        'Aadhar Number': 'aadhar_number',
+        'Enter your name as it appears on your government ID': 'enter_name_government_id',
+        '10-digit mobile number without country code': 'mobile_number_help',
+        '12-digit Aadhar number for identification': 'aadhar_help_text',
+        'Verified': 'verified'
+    };
+    
+    // Update text content for common elements
+    Object.entries(translationMap).forEach(([englishText, translationKey]) => {
+        document.querySelectorAll('*').forEach(element => {
+            if (element.children.length === 0 && element.textContent.trim() === englishText) {
+                const translation = window.LanguageManager.translate(translationKey, englishText);
+                if (translation !== translationKey) {
+                    element.textContent = translation;
+                }
+            }
+        });
+    });
+    
+    // Handle specific form labels and descriptions
+    const labels = document.querySelectorAll('label');
+    labels.forEach(label => {
+        const text = label.textContent.trim();
+        if (text.includes('Full Name')) {
+            const translation = window.LanguageManager.translate('full_name', 'Full Name');
+            label.innerHTML = label.innerHTML.replace('Full Name', translation);
+        }
+        if (text.includes('Phone Number')) {
+            const translation = window.LanguageManager.translate('phone_number', 'Phone Number');
+            label.innerHTML = label.innerHTML.replace('Phone Number', translation);
+        }
+        if (text.includes('Age')) {
+            const translation = window.LanguageManager.translate('age', 'Age');
+            label.innerHTML = label.innerHTML.replace('Age', translation);
+        }
+        if (text.includes('Email Address')) {
+            const translation = window.LanguageManager.translate('email_address_optional', 'Email Address (Optional)');
+            label.innerHTML = label.innerHTML.replace('Email Address (Optional)', translation);
+        }
+        if (text.includes('Aadhar Number')) {
+            const translation = window.LanguageManager.translate('aadhar_number', 'Aadhar Number');
+            label.innerHTML = label.innerHTML.replace('Aadhar Number', translation);
+        }
+    });
+    
+    console.log('Missing translations added');
+}
+
+function showLanguageFixNotification(languageCode) {
+    // Remove existing notifications
+    document.querySelectorAll('.language-fix-notification').forEach(el => el.remove());
+    
+    const langInfo = window.LanguageManager.supportedLanguages[languageCode];
+    const message = `${window.LanguageManager.translate('language_changed')} ${langInfo.nativeName}`;
+    
+    const notification = document.createElement('div');
+    notification.className = 'language-fix-notification';
+    notification.innerHTML = `<i class="fas fa-language"></i> ${message}`;
+    
+    notification.style.cssText = `
+        position: fixed; top: 20px; right: 20px; z-index: 10000;
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white; padding: 12px 20px; border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        font-family: Inter, sans-serif; font-size: 14px; font-weight: 500;
+        display: flex; align-items: center; gap: 8px;
+        animation: slideInFix 0.3s ease-out;
+        border: 1px solid rgba(255,255,255,0.2);
+    `;
+    
+    // Add CSS
+    if (!document.getElementById('language-fix-styles')) {
+        const style = document.createElement('style');
+        style.id = 'language-fix-styles';
+        style.textContent = `
+            @keyframes slideInFix {
+                0% { transform: translateX(100%); opacity: 0; }
+                100% { transform: translateX(0); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        if (notification.parentElement) {
+            notification.style.animation = 'slideInFix 0.3s ease-out reverse';
+            setTimeout(() => notification.remove(), 300);
+        }
+    }, 3000);
+}
+
+// Override the existing verifyAadhar function to ensure proper redirect
+window.originalVerifyAadhar = window.verifyAadhar;
+window.verifyAadhar = function() {
+    console.log('Enhanced verifyAadhar called');
+    
+    if (typeof window.originalVerifyAadhar === 'function') {
+        window.originalVerifyAadhar();
+    } else {
+        console.log('Original verifyAadhar not found, using fallback');
+        
+        const aadharInput = document.getElementById('aadharNumber');
+        if (!aadharInput) return;
+        
+        const aadharNumber = aadharInput.value.replace(/\s/g, '');
+        if (aadharNumber.length !== 12) {
+            alert('Please enter a valid 12-digit Aadhar number');
+            return;
+        }
+        
+        // Check database
+        const queueStr = localStorage.getItem('medikiosk_patient_queue');
+        let patientFound = false;
+        
+        if (queueStr) {
+            const patients = JSON.parse(queueStr);
+            const patient = patients.find(p => p.aadharNumber && p.aadharNumber.replace(/\s/g, '') === aadharNumber);
+            
+            if (patient) {
+                patientFound = true;
+                localStorage.setItem('medikiosk_patient_data', JSON.stringify(patient));
+                localStorage.setItem('medikiosk_existing_patient', 'true');
+                
+                setTimeout(() => {
+                    console.log('Redirecting to patient-services.html');
+                    window.location.href = 'patient-services.html';
+                }, 1000);
+                
+                return;
+            }
+        }
+        
+        if (!patientFound) {
+            localStorage.setItem('medikiosk_verified_aadhar', aadharNumber);
+            localStorage.removeItem('medikiosk_existing_patient');
+            
+            setTimeout(() => {
+                console.log('Redirecting to patient-registration.html');
+                window.location.href = 'patient-registration.html';
+            }, 1000);
+        }
+    }
+};
+
+console.log('Complete language and navigation fix loaded');
+</script>

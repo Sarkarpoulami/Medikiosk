@@ -1,0 +1,158 @@
+﻿<!-- Add this script before </body> in patient-registration.html -->
+<script>
+// Fix Continue Button to Redirect to Patient Services
+console.log('Loading patient services redirect fix...');
+
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(() => {
+        fixContinueButton();
+    }, 1000);
+});
+
+function fixContinueButton() {
+    console.log('Fixing continue button redirect...');
+    
+    // Override the completeRegistration function
+    if (typeof window.completeRegistration === 'function') {
+        window.originalCompleteRegistration = window.completeRegistration;
+    }
+    
+    window.completeRegistration = function() {
+        console.log('Enhanced completeRegistration called');
+        
+        // Get form data
+        const formData = {};
+        document.querySelectorAll('.form-input').forEach(input => {
+            if (input.value.trim()) {
+                formData[input.name] = input.value.trim();
+            }
+        });
+        
+        console.log('Form data collected:', formData);
+        
+        // Validate required fields
+        if (!formData.fullName || !formData.phoneNumber || !formData.age) {
+            alert('Please fill in all required fields');
+            return;
+        }
+        
+        // Add additional data
+        formData.id = 'PT_' + Date.now();
+        formData.timestamp = new Date().toISOString();
+        formData.registrationDate = new Date().toISOString();
+        
+        // Save patient data
+        try {
+            if (window.Medikiosk && window.Medikiosk.utils) {
+                window.Medikiosk.utils.savePatientData(formData);
+            } else {
+                // Fallback save
+                localStorage.setItem('medikiosk_patient_data', JSON.stringify(formData));
+                
+                // Also save to queue
+                let queue = [];
+                const queueStr = localStorage.getItem('medikiosk_patient_queue');
+                if (queueStr) {
+                    queue = JSON.parse(queueStr);
+                }
+                queue.push(formData);
+                localStorage.setItem('medikiosk_patient_queue', JSON.stringify(queue));
+            }
+            
+            console.log('Patient data saved successfully');
+        } catch (error) {
+            console.error('Error saving patient data:', error);
+        }
+        
+        // Voice announcement
+        if (window.Medikiosk && window.Medikiosk.voiceEnabled && window.Medikiosk.utils) {
+            window.Medikiosk.utils.speak("Registration completed successfully. Taking you to available services.");
+        }
+        
+        // Show success message
+        showRegistrationSuccess();
+        
+        // Redirect to patient services after delay
+        setTimeout(() => {
+            console.log('Redirecting to patient-services.html');
+            window.location.href = 'patient-services.html';
+        }, 2000);
+    };
+    
+    // Also fix any continue buttons that might exist
+    const continueButtons = document.querySelectorAll('button[onclick*="continue"], .btn:contains("Continue")');
+    continueButtons.forEach(button => {
+        if (button.textContent.toLowerCase().includes('continue')) {
+            button.removeAttribute('onclick');
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                completeRegistration();
+            });
+            console.log('Fixed continue button:', button);
+        }
+    });
+    
+    console.log('Continue button redirect fix complete');
+}
+
+function showRegistrationSuccess() {
+    // Remove any existing notifications
+    document.querySelectorAll('.registration-success').forEach(el => el.remove());
+    
+    const notification = document.createElement('div');
+    notification.className = 'registration-success';
+    notification.innerHTML = `
+        <i class="fas fa-check-circle"></i>
+        Registration Completed Successfully!
+        <div style="font-size: 0.9em; margin-top: 5px;">Redirecting to services...</div>
+    `;
+    
+    notification.style.cssText = `
+        position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        z-index: 10000; background: linear-gradient(135deg, #10b981, #059669);
+        color: white; padding: 20px 30px; border-radius: 12px;
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        font-family: Inter, sans-serif; font-size: 16px; font-weight: 500;
+        text-align: center; min-width: 300px;
+        animation: successPop 0.5s ease-out;
+        border: 2px solid rgba(255,255,255,0.2);
+    `;
+    
+    // Add animation CSS
+    if (!document.getElementById('success-animation')) {
+        const style = document.createElement('style');
+        style.id = 'success-animation';
+        style.textContent = `
+            @keyframes successPop {
+                0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+                50% { transform: translate(-50%, -50%) scale(1.05); }
+                100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+    
+    document.body.appendChild(notification);
+}
+
+// Also override any other navigation functions that might interfere
+if (typeof window.nextSection === 'function') {
+    const originalNextSection = window.nextSection;
+    window.nextSection = function() {
+        // Check if we're on the last section
+        const sections = document.querySelectorAll('.form-section');
+        const activeSection = document.querySelector('.form-section.active');
+        const activeSectionIndex = Array.from(sections).indexOf(activeSection);
+        
+        if (activeSectionIndex === sections.length - 1) {
+            // Last section, complete registration
+            completeRegistration();
+        } else {
+            // Not last section, use original function
+            originalNextSection();
+        }
+    };
+}
+
+console.log('Patient services redirect fix loaded');
+</script>

@@ -1,0 +1,1699 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-translate="patient_registration_page_title">Patient Registration - Medikiosk</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/registration.css">
+    <link rel="stylesheet" href="styles/language.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <a href="index.html" class="logo-link">
+                        <div class="emblem" role="img" aria-label="Government Emblem"></div>
+                        <div class="logo-text">
+                            <h1>Medikiosk</h1>
+                            <p class="tagline" data-translate="patient_registration">Patient Registration</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="nav-actions">
+                    <button class="btn-icon" id="voice-toggle" title="Toggle Voice Guidance" data-translate-title="voice_guidance_toggle">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                    <button class="btn-icon" id="voice-help" title="Voice Help" data-translate-title="voice_commands_help">
+                        <i class="fas fa-question-circle"></i>
+                    </button>
+                    <div class="language-selector">
+                        <select id="language">
+                            <option value="en">English</option>
+                            <option value="hi">à¤¹à¤¿à¤‚à¤¦à¥€</option>
+                            <option value="ta">à®¤à®®à®¿à®´à¯</option>
+                            <option value="te">à°¤à±†à°²à±à°—à±</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
+        <div class="container">
+            <!-- Progress Indicator -->
+            <div class="progress-container">
+                <div class="progress">
+                    <div class="progress-bar" id="progress-bar" style="width: 20%"></div>
+                </div>
+                <p class="progress-text" id="progress-text" data-translate="step_2_of_10">Step 2 of 10</p>
+            </div>
+
+            <!-- Registration Form -->
+            <section class="registration-section">
+                <div class="section-header">
+                    <h1 class="page-title">
+                        <i class="fas fa-user-plus"></i>
+                        <span data-translate="patient_registration">Patient Registration</span>
+                    </h1>
+                    <p class="page-description" data-translate="registration_description">
+                        Please provide your information to complete the registration process
+                    </p>
+                    <div class="voice-indicator" id="voice-indicator">
+                        <div class="voice-animation">
+                            <div class="wave"></div>
+                            <div class="wave"></div>
+                            <div class="wave"></div>
+                        </div>
+                        <span data-translate="listening_for_response">Listening for your response...</span>
+                    </div>
+                </div>
+
+                <div class="form-container">
+                    <form id="registration-form" class="registration-form">
+                        <!-- Personal Information -->
+                        <div class="form-section active" id="section-personal">
+                            <div class="section-title">
+                                <h2><i class="fas fa-user"></i> <span data-translate="personal_information">Personal Information</span></h2>
+                                <p data-translate="basic_details_prompt">Please provide your basic details</p>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="fullName" class="form-label required">
+                                        <i class="fas fa-user"></i>
+                                        <span data-translate="full_name">Full Name</span>
+                                    </label>
+                                    <input 
+                                        type="text" 
+                                        id="fullName" 
+                                        name="fullName" 
+                                        class="form-input" 
+                                        required
+                                        placeholder="Enter your full name"
+                                        data-translate-placeholder="enter_full_name"
+                                        aria-describedby="fullName-help"
+                                    >
+                                    <div class="input-actions">
+                                        <button type="button" class="btn-voice" onclick="startVoiceInput('fullName')" title="Voice Input" data-translate-title="voice_input">
+                                            <i class="fas fa-microphone"></i>
+                                        </button>
+                                    </div>
+                                    <div id="fullName-help" class="form-help">
+                                        <span data-translate="government_id_name_help">Enter your name as it appears on your government ID</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group half">
+                                    <label for="phoneNumber" class="form-label required">
+                                        <i class="fas fa-phone"></i>
+                                        <span data-translate="phone_number">Phone Number</span>
+                                    </label>
+                                    <input 
+                                        type="tel" 
+                                        id="phoneNumber" 
+                                        name="phoneNumber" 
+                                        class="form-input" 
+                                        required
+                                        placeholder="+91 XXXXX XXXXX"
+                                        pattern="[0-9]{10}"
+                                        aria-describedby="phoneNumber-help"
+                                    >
+                                    <div class="input-actions">
+                                        <button type="button" class="btn-voice" onclick="startVoiceInput('phoneNumber')" title="Voice Input" data-translate-title="voice_input">
+                                            <i class="fas fa-microphone"></i>
+                                        </button>
+                                    </div>
+                                    <div id="phoneNumber-help" class="form-help">
+                                        <span data-translate="phone_help_text">10-digit mobile number without country code</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group half">
+                                    <label for="age" class="form-label required">
+                                        <i class="fas fa-calendar"></i>
+                                        <span data-translate="age">Age</span>
+                                    </label>
+                                    <input 
+                                        type="number" 
+                                        id="age" 
+                                        name="age" 
+                                        class="form-input" 
+                                        required
+                                        min="0"
+                                        max="150"
+                                        placeholder="Enter age"
+                                        data-translate-placeholder="enter_age"
+                                    >
+                                    <div class="input-actions">
+                                        <button type="button" class="btn-voice" onclick="startVoiceInput('age')" title="Voice Input" data-translate-title="voice_input">
+                                            <i class="fas fa-microphone"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="email" class="form-label">
+                                        <i class="fas fa-envelope"></i>
+                                        <span data-translate="email_optional">Email Address (Optional)</span>
+                                    </label>
+                                    <input 
+                                        type="email" 
+                                        id="email" 
+                                        name="email" 
+                                        class="form-input" 
+                                        placeholder="example@email.com"
+                                    >
+                                    <div class="input-actions">
+                                        <button type="button" class="btn-voice" onclick="startVoiceInput('email')" title="Voice Input" data-translate-title="voice_input">
+                                            <i class="fas fa-microphone"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="aadharNumber" class="form-label required">
+                                        <i class="fas fa-id-card"></i>
+                                        <span data-translate="aadhar_number">Aadhar Number</span>
+                                    </label>
+                                    <input 
+                                        type="text" 
+                                        id="aadharNumber" 
+                                        name="aadharNumber" 
+                                        class="form-input" 
+                                        required
+                                        placeholder="XXXX XXXX XXXX"
+                                        pattern="[0-9]{12}"
+                                        maxlength="14"
+                                        aria-describedby="aadhar-help"
+                                    >
+                                    <div class="input-actions">
+                                        <button type="button" class="btn-voice" onclick="startVoiceInput('aadharNumber')" title="Voice Input" data-translate-title="voice_input">
+                                            <i class="fas fa-microphone"></i>
+                                        </button>
+                                    </div>
+                                    <div id="aadhar-help" class="form-help">
+                                        <span data-translate="aadhar_help_text">12-digit Aadhar number for identification</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group half">
+                                    <label for="gender" class="form-label required">
+                                        <i class="fas fa-venus-mars"></i>
+                                        <span data-translate="gender">Gender</span>
+                                    </label>
+                                    <select id="gender" name="gender" class="form-input" required>
+                                        <option value="" data-translate="select_gender">Select gender</option>
+                                        <option value="Female" data-translate="female">Female</option>
+                                        <option value="Male" data-translate="male">Male</option>
+                                        <option value="Non-binary" data-translate="non_binary">Non-binary</option>
+                                        <option value="Prefer not to say" data-translate="prefer_not_to_say">Prefer not to say</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group half">
+                                    <label for="bloodGroup" class="form-label required">
+                                        <i class="fas fa-tint"></i>
+                                        <span data-translate="blood_group">Blood Group</span>
+                                    </label>
+                                    <select id="bloodGroup" name="bloodGroup" class="form-input" required>
+                                        <option value="" data-translate="select_blood_group">Select blood group</option>
+                                        <option value="A+">A+</option>
+                                        <option value="A-">A-</option>
+                                        <option value="B+">B+</option>
+                                        <option value="B-">B-</option>
+                                        <option value="AB+">AB+</option>
+                                        <option value="AB-">AB-</option>
+                                        <option value="O+">O+</option>
+                                        <option value="O-">O-</option>
+                                        <option value="Unknown" data-translate="unknown">Unknown</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group half">
+                                    <label for="bp" class="form-label required">
+                                        <i class="fas fa-heartbeat"></i>
+                                        <span data-translate="blood_pressure">Blood Pressure (BP)</span>
+                                    </label>
+                                    <input 
+                                        type="text" 
+                                        id="bp" 
+                                        name="bp" 
+                                        class="form-input" 
+                                        required
+                                        placeholder="120/80"
+                                        pattern="[0-9]{2,3}/[0-9]{2,3}"
+                                        aria-describedby="bp-help"
+                                    >
+                                    <div class="input-actions">
+                                        <button type="button" class="btn-voice" onclick="startVoiceInput('bp')" title="Voice Input" data-translate-title="voice_input">
+                                            <i class="fas fa-microphone"></i>
+                                        </button>
+                                    </div>
+                                    <div id="bp-help" class="form-help">
+                                        <span data-translate="bp_help_text">Enter BP in format: systolic/diastolic (e.g., 120/80)</span>
+                                    </div>
+                                </div>
+
+                                <div class="form-group half">
+                                    <label for="weight" class="form-label required">
+                                        <i class="fas fa-weight"></i>
+                                        <span data-translate="weight_label">Weight (kg)</span>
+                                    </label>
+                                    <input 
+                                        type="number" 
+                                        id="weight" 
+                                        name="weight" 
+                                        class="form-input" 
+                                        required
+                                        min="1"
+                                        max="500"
+                                        step="0.1"
+                                        placeholder="Enter weight in kg"
+                                        data-translate-placeholder="enter_weight_kg"
+                                        aria-describedby="weight-help"
+                                    >
+                                    <div class="input-actions">
+                                        <button type="button" class="btn-voice" onclick="startVoiceInput('weight')" title="Voice Input" data-translate-title="voice_input">
+                                            <i class="fas fa-microphone"></i>
+                                        </button>
+                                    </div>
+                                    <div id="weight-help" class="form-help">
+                                        <span data-translate="weight_help_text">Enter your current weight in kilograms</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                                                        <div class="form-actions">
+                                <!-- TEST: Simple button to check if JavaScript works -->
+                                <button type="button" onclick="testFunction()" style="background: orange; color: white; padding: 10px; margin-right: 10px; border: none; border-radius: 4px;">
+                                    <span data-translate="test_button">TEST BUTTON</span>
+                                </button>
+                                <!-- TEST BUTTON - Remove after fixing -->
+                                <button type="button" onclick="alert('JavaScript is working! Current section: ' + (window.currentSection || 'undefined'))" style="background: orange; color: white; padding: 5px 10px; border: none; border-radius: 4px; margin-right: 10px; font-size: 12px;">
+                                    <span data-translate="test_js_button">TEST JS</span>
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="goBack()">
+                                    <i class="fas fa-arrow-left"></i>
+                                    <span data-translate="back">Back</span>
+                                </button>
+                                <button type="button" class="btn btn-primary" id="continue-personal-btn" onclick="nextSection()">
+                                    <span data-translate="continue">Continue</span>
+                                    <i class="fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Patient Service Section -->
+                        <div class="form-section" id="section-services">
+                            <div class="section-title">
+                                <h2><i class="fas fa-compass"></i> <span data-translate="registration_services_title">Choose a Patient Service</span></h2>
+                                <p data-translate="registration_services_description">Your personal information has been saved. Choose how you would like to continue.</p>
+                            </div>
+
+                            <div class="service-options registration-services">
+                                <button type="button" class="service-option report-option" onclick="continueWithReport()">
+                                    <span class="service-icon"><i class="fas fa-file-medical"></i></span>
+                                    <span class="service-option-content">
+                                        <strong data-translate="registration_maintain_report">Maintain Medical Report</strong>
+                                        <span data-translate="registration_maintain_report_description">Continue registration, upload documents, and prepare your report for the doctor.</span>
+                                        <span class="service-link"><span data-translate="registration_maintain_report_action">Maintain report</span> <i class="fas fa-arrow-right"></i></span>
+                                    </span>
+                                </button>
+
+                                <button type="button" class="service-option assistant-option" onclick="continueWithAssistant()">
+                                    <span class="service-icon"><i class="fas fa-robot"></i></span>
+                                    <span class="service-option-content">
+                                        <strong data-translate="registration_ai_title">AI Assistant for Queries</strong>
+                                        <span data-translate="registration_ai_description">Ask questions about your symptoms and health concerns.</span>
+                                        <span class="service-link"><span data-translate="registration_ai_action">Ask the AI assistant</span> <i class="fas fa-arrow-right"></i></span>
+                                    </span>
+                                </button>
+                            </div>
+
+                                                        <div class="form-actions">
+                                <!-- TEST: Simple button to check if JavaScript works -->
+                                <button type="button" onclick="testFunction()" style="background: orange; color: white; padding: 10px; margin-right: 10px; border: none; border-radius: 4px;">
+                                    TEST BUTTON
+                                </button>
+                                <!-- TEST BUTTON - Remove after fixing -->
+                                <button type="button" onclick="alert('JavaScript is working! Current section: ' + (window.currentSection || 'undefined'))" style="background: orange; color: white; padding: 5px 10px; border: none; border-radius: 4px; margin-right: 10px; font-size: 12px;">
+                                    TEST JS
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="previousSection()">
+                                    <i class="fas fa-arrow-left"></i>
+                                    <span data-translate="back">Back</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Password Section -->
+                        <div class="form-section" id="section-password">
+                            <div class="section-title">
+                                <h2><i class="fas fa-lock"></i> <span data-translate="registration_security_title">Security Setup</span></h2>
+                                <p data-translate="registration_security_description">Create a secure password for your account</p>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="password" class="form-label required">
+                                        <i class="fas fa-key"></i>
+                                        <span data-translate="password">Password</span>
+                                    </label>
+                                    <input 
+                                        type="password" 
+                                        id="password" 
+                                        name="password" 
+                                        class="form-input" 
+                                        required
+                                        minlength="8"
+                                        placeholder="Enter a secure password"
+                                        data-translate-placeholder="enter_secure_password"
+                                        aria-describedby="password-help"
+                                    >
+                                    <div class="input-actions">
+                                        <button type="button" class="btn-toggle-password" onclick="togglePassword('password')" title="Show/Hide Password" data-translate-title="show_hide_password">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                    <div id="password-help" class="form-help">
+                                        <span data-translate="password_help">Password must be at least 8 characters long</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="confirmPassword" class="form-label required">
+                                        <i class="fas fa-key"></i>
+                                        <span data-translate="confirm_password">Confirm Password</span>
+                                    </label>
+                                    <input 
+                                        type="password" 
+                                        id="confirmPassword" 
+                                        name="confirmPassword" 
+                                        class="form-input" 
+                                        required
+                                        placeholder="Re-enter your password"
+                                        data-translate-placeholder="reenter_password"
+                                    >
+                                    <div class="input-actions">
+                                        <button type="button" class="btn-toggle-password" onclick="togglePassword('confirmPassword')" title="Show/Hide Password" data-translate-title="show_hide_password">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="password-strength" id="password-strength">
+                                <div class="strength-bar">
+                                    <div class="strength-fill"></div>
+                                </div>
+                                <div class="strength-text"><span data-translate="password_strength">Password strength:</span> <span id="strength-level" data-translate="weak">Weak</span></div>
+                            </div>
+
+                                                        <div class="form-actions">
+                                <!-- TEST: Simple button to check if JavaScript works -->
+                                <button type="button" onclick="testFunction()" style="background: orange; color: white; padding: 10px; margin-right: 10px; border: none; border-radius: 4px;">
+                                    <span data-translate="test_button">TEST BUTTON</span>
+                                </button>
+                                <!-- TEST BUTTON - Remove after fixing -->
+                                <button type="button" onclick="alert('JavaScript is working! Current section: ' + (window.currentSection || 'undefined'))" style="background: orange; color: white; padding: 5px 10px; border: none; border-radius: 4px; margin-right: 10px; font-size: 12px;">
+                                    <span data-translate="test_js_button">TEST JS</span>
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="previousSection()">
+                                    <i class="fas fa-arrow-left"></i>
+                                    <span data-translate="back">Back</span>
+                                </button>
+                                <button type="button" class="btn btn-primary" onclick="completeRegistration()">
+                                    <span data-translate="continue">Continue</span>
+                                    <i class="fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Voice Help Modal -->
+    <div class="modal" id="voice-help-modal">
+        <div class="modal-overlay" onclick="closeVoiceHelp()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 data-translate="voice_commands_help">Voice Commands & Help</h3>
+                <button class="modal-close" onclick="closeVoiceHelp()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="voice-help-content">
+                    <div class="help-section-item">
+                        <h4><i class="fas fa-microphone"></i> <span data-translate="registration_help_voice_input">Voice Input</span></h4>
+                        <p data-translate="registration_help_voice_intro">Click the microphone button next to any field to use voice input:</p>
+                        <ul>
+                            <li data-translate="registration_help_speak_clearly">Speak clearly and naturally</li>
+                            <li data-translate="registration_help_pause">Pause briefly before speaking</li>
+                            <li data-translate="registration_help_clear">Say "clear" to clear the current field</li>
+                            <li data-translate="registration_help_next">Say "next" to move to the next field</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="help-section-item">
+                        <h4><i class="fas fa-keyboard"></i> <span data-translate="navigation_commands">Navigation Commands</span></h4>
+                        <ul>
+                            <li data-translate="registration_help_next_section">Say "next section" to continue</li>
+                            <li data-translate="registration_help_previous_section">Say "previous section" to go back</li>
+                            <li data-translate="registration_help_help">Say "help" for assistance</li>
+                            <li data-translate="registration_help_repeat">Say "repeat" to hear instructions again</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="help-section-item">
+                        <h4><i class="fas fa-language"></i> <span data-translate="registration_help_language">Language Support</span></h4>
+                        <p data-translate="registration_help_language_intro">Voice recognition follows the language selected above:</p>
+                        <ul>
+                            <li data-translate="registration_help_english">English: "My name is..."</li>
+                            <li data-translate="registration_help_hindi">Hindi: "मेरा नाम..."</li>
+                            <li data-translate="registration_help_bengali">Bengali: "আমার নাম..."</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeVoiceHelp()">
+                    <span data-translate="got_it">Got It</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-content">
+            <div class="spinner large"></div>
+            <p class="loading-text" id="loading-text" data-translate="processing_registration">Processing registration...</p>
+        </div>
+    </div>
+
+    <!-- Emergency Contact -->
+    <div class="emergency-contact">
+        <button class="emergency-btn" onclick="showEmergencyInfo()">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span data-translate="emergency">Emergency</span>
+        </button>
+    </div>
+
+    <script>
+        function hideVerifiedAadharField() {
+            const verifiedAadhar = localStorage.getItem('medikiosk_verified_aadhar');
+            const aadharField = document.getElementById('aadharNumber');
+
+            if (!verifiedAadhar || !aadharField) {
+                return;
+            }
+
+            const formattedAadhar = verifiedAadhar.replace(/\D/g, '').replace(/(\d{4})(\d{4})(\d{4})/, '$1 $2 $3');
+            aadharField.value = formattedAadhar;
+            aadharField.readOnly = true;
+            aadharField.tabIndex = -1;
+            aadharField.setAttribute('aria-hidden', 'true');
+
+            const aadharRow = aadharField.closest('.form-row');
+            if (aadharRow) {
+                aadharRow.style.display = 'none';
+            }
+        }
+
+        hideVerifiedAadharField();
+        document.addEventListener('DOMContentLoaded', hideVerifiedAadharField);
+        window.addEventListener('load', hideVerifiedAadharField);
+    
+// Simple direct function for Continue button
+function directToServices() {
+    console.log("Direct to services function called");
+    
+    // Basic validation
+    const requiredFields = ['fullName', 'phoneNumber', 'age', 'aadharNumber', 'gender', 'bloodGroup', 'bp', 'weight'];
+    
+    for (let fieldId of requiredFields) {
+        const field = document.getElementById(fieldId);
+        if (!field || !field.value.trim()) {
+            alert(`Please fill in the ${fieldId} field`);
+            if (field) field.focus();
+            return;
+        }
+    }
+    
+    console.log("All fields validated, proceeding to patient services");
+    
+    // Save registration data
+    const registrationData = {
+        personalInfo: {
+            fullName: document.getElementById('fullName').value,
+            phoneNumber: document.getElementById('phoneNumber').value,
+            age: document.getElementById('age').value,
+            email: document.getElementById('email').value,
+            aadharNumber: document.getElementById('aadharNumber').value,
+            gender: document.getElementById('gender').value,
+            bloodGroup: document.getElementById('bloodGroup').value,
+            bp: document.getElementById('bp').value,
+            weight: document.getElementById('weight').value
+        },
+        registrationDate: new Date().toISOString()
+    };
+    
+    localStorage.setItem('medikiosk_patient_data', JSON.stringify(registrationData));
+    localStorage.setItem('medikiosk_patient_session', JSON.stringify({
+        aadharNumber: registrationData.personalInfo.aadharNumber,
+        patientName: registrationData.personalInfo.fullName,
+        registrationComplete: true,
+        sessionStart: new Date().toISOString()
+    }));
+    
+    console.log("Data saved, redirecting to patient services");
+    
+    // Direct navigation
+    window.location.href = 'patient-services.html';
+}
+
+        // FIXED: Simple working registration function
+        function completeRegistration() {
+            console.log('🔄 Registration button clicked');
+            
+            // Get form values from your existing form fields
+            const fullName = document.getElementById('fullName')?.value || '';
+            const phoneNumber = document.getElementById('phoneNumber')?.value || '';
+            const aadharNumber = document.getElementById('aadharNumber')?.value || '';
+            
+            if (!fullName || !phoneNumber || !aadharNumber) {
+                alert('Please fill in required fields: Name, Phone, and Aadhar');
+                return;
+            }
+            
+            // Create patient record
+            const patientRecord = {
+                id: Date.now(),
+                name: fullName,
+                aadharNumber: aadharNumber,
+                phone: phoneNumber,
+                personalInfo: {
+                    fullName: fullName,
+                    aadharNumber: aadharNumber,  
+                    phoneNumber: phoneNumber
+                },
+                registrationTime: new Date().toISOString(),
+                timestamp: new Date().toLocaleString(),
+                status: 'waiting',
+                source: 'Patient Registration Form',
+                isActive: false
+            };
+            
+            try {
+                // Add to patient queue
+                const patientQueue = JSON.parse(localStorage.getItem('medikiosk_patient_queue') || '[]');
+                patientQueue.push(patientRecord);
+                localStorage.setItem('medikiosk_patient_queue', JSON.stringify(patientQueue));
+                
+                // Add to doctor queue  
+                const doctorQueue = JSON.parse(localStorage.getItem('medikiosk_doctor_queue_persistent') || '[]');
+                doctorQueue.push(patientRecord);
+                localStorage.setItem('medikiosk_doctor_queue_persistent', JSON.stringify(doctorQueue));
+                
+                console.log('✅ Patient added to both queues');
+                
+                // Create session
+                localStorage.setItem('medikiosk_patient_session', JSON.stringify({
+                    aadharNumber: aadharNumber,
+                    patientName: fullName,
+                    registrationComplete: true,
+                    sessionStart: new Date().toISOString()
+                }));
+                
+                localStorage.removeItem('medikiosk_registration_aadhar');
+                
+                alert('✅ Registration successful! You have been added to the doctor queue.');
+                
+                // Redirect to services
+                setTimeout(() => {
+                    window.location.href = 'patient-services.html';
+                }, 1000);
+                
+            } catch (error) {
+                console.error('Registration error:', error);
+                alert('Registration failed. Please try again.');
+            }
+        }
+    </script>
+
+    <script src="scripts/language.js">
+function handlePatientServicesNavigation() {
+    console.log("Patient Services button clicked");
+    
+    // Show loading briefly to give user feedback
+    showLoading('Opening Patient Services...');
+    
+    // Navigate after short delay
+    setTimeout(() => {
+        try {
+            console.log("Attempting navigation to patient-services.html");
+            window.location.href = 'patient-services.html';
+        } catch (error) {
+            console.error("Navigation error:", error);
+            // Try alternative navigation methods
+            try {
+                window.location.assign('patient-services.html');
+            } catch (error2) {
+                console.error("Second navigation attempt failed:", error2);
+                // Last resort - direct link
+                window.open('patient-services.html', '_self');
+            }
+        }
+    }, 500);
+}
+
+function goToPatientServices() {
+    handlePatientServicesNavigation();
+}
+
+function testNavigation() {
+    console.log("Testing navigation...");
+    console.log("Current location:", window.location.href);
+    console.log("Target file exists check...");
+    
+    // Try to navigate
+    handlePatientServicesNavigation();
+}
+
+// Add keyboard shortcut for testing (document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 't') {
+        e.preventDefault();
+        console.log("Keyboard shortcut triggered - testing navigation");
+        testNavigation();
+    }
+});
+
+// Enhanced logging for the navigation function
+const originalConsoleLog = console.log;
+console.log = function(...args) {
+    originalConsoleLog.apply(console, ['[REGISTRATION]', ...args]);
+};
+
+// Robust button handling - runs after everything is loaded
+window.addEventListener('load', function() {
+    console.log("Window loaded - setting up Continue button");
+    
+    const continueBtn = document.getElementById('continue-personal-btn');
+    if (continueBtn) {
+        console.log("Found continue button with ID");
+        
+        // Clear any existing handlers
+        continueBtn.onclick = null;
+        
+        // Add new click handler
+        continueBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            console.log("=== CONTINUE BUTTON CLICKED ===");
+            handleContinueClick();
+        });
+        
+        console.log("Continue button handler set successfully");
+    } else {
+        console.error("Continue button with ID not found!");
+        
+        // Fallback - find by class and text
+        const allButtons = document.querySelectorAll('.btn-primary');
+        allButtons.forEach(btn => {
+            if (btn.textContent.includes('Continue')) {
+                console.log("Found continue button by text, adding handler");
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log("=== CONTINUE BUTTON CLICKED (fallback) ===");
+                    handleContinueClick();
+                });
+            }
+        });
+    }
+});
+
+function handleContinueClick() {
+    console.log("handleContinueClick started - going directly to patient services");
+    
+    try {
+        // Simple validation first
+        const requiredFields = ['fullName', 'phoneNumber', 'age', 'aadharNumber', 'gender', 'bloodGroup', 'bp', 'weight'];
+        let allValid = true;
+        
+        for (let fieldId of requiredFields) {
+            const field = document.getElementById(fieldId);
+            if (!field || !field.value.trim()) {
+                console.log("Validation failed for field:", fieldId);
+                if (field) {
+                    field.focus();
+                    alert(`Please fill in ${fieldId}`);
+                } else {
+                    console.error("Field not found:", fieldId);
+                }
+                allValid = false;
+                break;
+            }
+        }
+        
+        if (allValid) {
+            console.log("All fields valid, saving data and going to patient services");
+            
+            // Save registration data
+            const registrationData = {
+                personalInfo: {
+                    fullName: document.getElementById('fullName').value,
+                    phoneNumber: document.getElementById('phoneNumber').value,
+                    age: document.getElementById('age').value,
+                    email: document.getElementById('email').value,
+                    aadharNumber: document.getElementById('aadharNumber').value,
+                    gender: document.getElementById('gender').value,
+                    bloodGroup: document.getElementById('bloodGroup').value,
+                    bp: document.getElementById('bp').value,
+                    weight: document.getElementById('weight').value
+                },
+                registrationDate: new Date().toISOString(),
+                registrationComplete: true
+            };
+            
+            console.log("Saving registration data:", registrationData);
+            
+            // Save to localStorage
+            localStorage.setItem('medikiosk_patient_data', JSON.stringify(registrationData));
+            
+            // Create patient session
+            localStorage.setItem('medikiosk_patient_session', JSON.stringify({
+                aadharNumber: registrationData.personalInfo.aadharNumber,
+                patientName: registrationData.personalInfo.fullName,
+                registrationComplete: true,
+                sessionStart: new Date().toISOString(),
+                status: 'registered'
+            }));
+            
+            // Show loading
+            showLoading('Completing registration...');
+            
+            // Go directly to patient services
+            setTimeout(() => {
+                console.log("Redirecting to patient services");
+                window.location.href = 'patient-services.html';
+            }, 1500);
+        }
+        
+    } catch (error) {
+        console.error("Error in handleContinueClick:", error);
+        alert("An error occurred. Please refresh the page and try again.");
+    }
+}
+
+// Simple direct function for Continue button
+function directToServices() {
+    console.log("Direct to services function called");
+    
+    // Basic validation
+    const requiredFields = ['fullName', 'phoneNumber', 'age', 'aadharNumber', 'gender', 'bloodGroup', 'bp', 'weight'];
+    
+    for (let fieldId of requiredFields) {
+        const field = document.getElementById(fieldId);
+        if (!field || !field.value.trim()) {
+            alert(`Please fill in the ${fieldId} field`);
+            if (field) field.focus();
+            return;
+        }
+    }
+    
+    console.log("All fields validated, proceeding to patient services");
+    
+    // Save registration data
+    const registrationData = {
+        personalInfo: {
+            fullName: document.getElementById('fullName').value,
+            phoneNumber: document.getElementById('phoneNumber').value,
+            age: document.getElementById('age').value,
+            email: document.getElementById('email').value,
+            aadharNumber: document.getElementById('aadharNumber').value,
+            gender: document.getElementById('gender').value,
+            bloodGroup: document.getElementById('bloodGroup').value,
+            bp: document.getElementById('bp').value,
+            weight: document.getElementById('weight').value
+        },
+        registrationDate: new Date().toISOString()
+    };
+    
+    localStorage.setItem('medikiosk_patient_data', JSON.stringify(registrationData));
+    localStorage.setItem('medikiosk_patient_session', JSON.stringify({
+        aadharNumber: registrationData.personalInfo.aadharNumber,
+        patientName: registrationData.personalInfo.fullName,
+        registrationComplete: true,
+        sessionStart: new Date().toISOString()
+    }));
+    
+    console.log("Data saved, redirecting to patient services");
+    
+    // Direct navigation
+    window.location.href = 'patient-services.html';
+}
+
+        // FIXED: Simple working registration function
+        function completeRegistration() {
+            console.log('🔄 Registration button clicked');
+            
+            // Get form values from your existing form fields
+            const fullName = document.getElementById('fullName')?.value || '';
+            const phoneNumber = document.getElementById('phoneNumber')?.value || '';
+            const aadharNumber = document.getElementById('aadharNumber')?.value || '';
+            
+            if (!fullName || !phoneNumber || !aadharNumber) {
+                alert('Please fill in required fields: Name, Phone, and Aadhar');
+                return;
+            }
+            
+            // Create patient record
+            const patientRecord = {
+                id: Date.now(),
+                name: fullName,
+                aadharNumber: aadharNumber,
+                phone: phoneNumber,
+                personalInfo: {
+                    fullName: fullName,
+                    aadharNumber: aadharNumber,  
+                    phoneNumber: phoneNumber
+                },
+                registrationTime: new Date().toISOString(),
+                timestamp: new Date().toLocaleString(),
+                status: 'waiting',
+                source: 'Patient Registration Form',
+                isActive: false
+            };
+            
+            try {
+                // Add to patient queue
+                const patientQueue = JSON.parse(localStorage.getItem('medikiosk_patient_queue') || '[]');
+                patientQueue.push(patientRecord);
+                localStorage.setItem('medikiosk_patient_queue', JSON.stringify(patientQueue));
+                
+                // Add to doctor queue  
+                const doctorQueue = JSON.parse(localStorage.getItem('medikiosk_doctor_queue_persistent') || '[]');
+                doctorQueue.push(patientRecord);
+                localStorage.setItem('medikiosk_doctor_queue_persistent', JSON.stringify(doctorQueue));
+                
+                console.log('✅ Patient added to both queues');
+                
+                // Create session
+                localStorage.setItem('medikiosk_patient_session', JSON.stringify({
+                    aadharNumber: aadharNumber,
+                    patientName: fullName,
+                    registrationComplete: true,
+                    sessionStart: new Date().toISOString()
+                }));
+                
+                localStorage.removeItem('medikiosk_registration_aadhar');
+                
+                alert('✅ Registration successful! You have been added to the doctor queue.');
+                
+                // Redirect to services
+                setTimeout(() => {
+                    window.location.href = 'patient-services.html';
+                }, 1000);
+                
+            } catch (error) {
+                console.error('Registration error:', error);
+                alert('Registration failed. Please try again.');
+            }
+        }
+    </script>
+    <script src="scripts/main.js">
+function handlePatientServicesNavigation() {
+    console.log("Patient Services button clicked");
+    
+    // Show loading briefly to give user feedback
+    showLoading('Opening Patient Services...');
+    
+    // Navigate after short delay
+    setTimeout(() => {
+        try {
+            console.log("Attempting navigation to patient-services.html");
+            window.location.href = 'patient-services.html';
+        } catch (error) {
+            console.error("Navigation error:", error);
+            // Try alternative navigation methods
+            try {
+                window.location.assign('patient-services.html');
+            } catch (error2) {
+                console.error("Second navigation attempt failed:", error2);
+                // Last resort - direct link
+                window.open('patient-services.html', '_self');
+            }
+        }
+    }, 500);
+}
+
+function goToPatientServices() {
+    handlePatientServicesNavigation();
+}
+
+function testNavigation() {
+    console.log("Testing navigation...");
+    console.log("Current location:", window.location.href);
+    console.log("Target file exists check...");
+    
+    // Try to navigate
+    handlePatientServicesNavigation();
+}
+
+// Add keyboard shortcut for testing (document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 't') {
+        e.preventDefault();
+        console.log("Keyboard shortcut triggered - testing navigation");
+        testNavigation();
+    }
+});
+
+// Enhanced logging for the navigation function
+const originalConsoleLog = console.log;
+console.log = function(...args) {
+    originalConsoleLog.apply(console, ['[REGISTRATION]', ...args]);
+};
+
+// Robust button handling - runs after everything is loaded
+window.addEventListener('load', function() {
+    console.log("Window loaded - setting up Continue button");
+    
+    const continueBtn = document.getElementById('continue-personal-btn');
+    if (continueBtn) {
+        console.log("Found continue button with ID");
+        
+        // Clear any existing handlers
+        continueBtn.onclick = null;
+        
+        // Add new click handler
+        continueBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            console.log("=== CONTINUE BUTTON CLICKED ===");
+            handleContinueClick();
+        });
+        
+        console.log("Continue button handler set successfully");
+    } else {
+        console.error("Continue button with ID not found!");
+        
+        // Fallback - find by class and text
+        const allButtons = document.querySelectorAll('.btn-primary');
+        allButtons.forEach(btn => {
+            if (btn.textContent.includes('Continue')) {
+                console.log("Found continue button by text, adding handler");
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log("=== CONTINUE BUTTON CLICKED (fallback) ===");
+                    handleContinueClick();
+                });
+            }
+        });
+    }
+});
+
+function handleContinueClick() {
+    console.log("handleContinueClick started - going directly to patient services");
+    
+    try {
+        // Simple validation first
+        const requiredFields = ['fullName', 'phoneNumber', 'age', 'aadharNumber', 'gender', 'bloodGroup', 'bp', 'weight'];
+        let allValid = true;
+        
+        for (let fieldId of requiredFields) {
+            const field = document.getElementById(fieldId);
+            if (!field || !field.value.trim()) {
+                console.log("Validation failed for field:", fieldId);
+                if (field) {
+                    field.focus();
+                    alert(`Please fill in ${fieldId}`);
+                } else {
+                    console.error("Field not found:", fieldId);
+                }
+                allValid = false;
+                break;
+            }
+        }
+        
+        if (allValid) {
+            console.log("All fields valid, saving data and going to patient services");
+            
+            // Save registration data
+            const registrationData = {
+                personalInfo: {
+                    fullName: document.getElementById('fullName').value,
+                    phoneNumber: document.getElementById('phoneNumber').value,
+                    age: document.getElementById('age').value,
+                    email: document.getElementById('email').value,
+                    aadharNumber: document.getElementById('aadharNumber').value,
+                    gender: document.getElementById('gender').value,
+                    bloodGroup: document.getElementById('bloodGroup').value,
+                    bp: document.getElementById('bp').value,
+                    weight: document.getElementById('weight').value
+                },
+                registrationDate: new Date().toISOString(),
+                registrationComplete: true
+            };
+            
+            console.log("Saving registration data:", registrationData);
+            
+            // Save to localStorage
+            localStorage.setItem('medikiosk_patient_data', JSON.stringify(registrationData));
+            
+            // Create patient session
+            localStorage.setItem('medikiosk_patient_session', JSON.stringify({
+                aadharNumber: registrationData.personalInfo.aadharNumber,
+                patientName: registrationData.personalInfo.fullName,
+                registrationComplete: true,
+                sessionStart: new Date().toISOString(),
+                status: 'registered'
+            }));
+            
+            // Show loading
+            showLoading('Completing registration...');
+            
+            // Go directly to patient services
+            setTimeout(() => {
+                console.log("Redirecting to patient services");
+                window.location.href = 'patient-services.html';
+            }, 1500);
+        }
+        
+    } catch (error) {
+        console.error("Error in handleContinueClick:", error);
+        alert("An error occurred. Please refresh the page and try again.");
+    }
+}
+
+// Simple direct function for Continue button
+function directToServices() {
+    console.log("Direct to services function called");
+    
+    // Basic validation
+    const requiredFields = ['fullName', 'phoneNumber', 'age', 'aadharNumber', 'gender', 'bloodGroup', 'bp', 'weight'];
+    
+    for (let fieldId of requiredFields) {
+        const field = document.getElementById(fieldId);
+        if (!field || !field.value.trim()) {
+            alert(`Please fill in the ${fieldId} field`);
+            if (field) field.focus();
+            return;
+        }
+    }
+    
+    console.log("All fields validated, proceeding to patient services");
+    
+    // Save registration data
+    const registrationData = {
+        personalInfo: {
+            fullName: document.getElementById('fullName').value,
+            phoneNumber: document.getElementById('phoneNumber').value,
+            age: document.getElementById('age').value,
+            email: document.getElementById('email').value,
+            aadharNumber: document.getElementById('aadharNumber').value,
+            gender: document.getElementById('gender').value,
+            bloodGroup: document.getElementById('bloodGroup').value,
+            bp: document.getElementById('bp').value,
+            weight: document.getElementById('weight').value
+        },
+        registrationDate: new Date().toISOString()
+    };
+    
+    localStorage.setItem('medikiosk_patient_data', JSON.stringify(registrationData));
+    localStorage.setItem('medikiosk_patient_session', JSON.stringify({
+        aadharNumber: registrationData.personalInfo.aadharNumber,
+        patientName: registrationData.personalInfo.fullName,
+        registrationComplete: true,
+        sessionStart: new Date().toISOString()
+    }));
+    
+    console.log("Data saved, redirecting to patient services");
+    
+    // Direct navigation
+    window.location.href = 'patient-services.html';
+}
+
+        // FIXED: Simple working registration function
+        function completeRegistration() {
+            console.log('🔄 Registration button clicked');
+            
+            // Get form values from your existing form fields
+            const fullName = document.getElementById('fullName')?.value || '';
+            const phoneNumber = document.getElementById('phoneNumber')?.value || '';
+            const aadharNumber = document.getElementById('aadharNumber')?.value || '';
+            
+            if (!fullName || !phoneNumber || !aadharNumber) {
+                alert('Please fill in required fields: Name, Phone, and Aadhar');
+                return;
+            }
+            
+            // Create patient record
+            const patientRecord = {
+                id: Date.now(),
+                name: fullName,
+                aadharNumber: aadharNumber,
+                phone: phoneNumber,
+                personalInfo: {
+                    fullName: fullName,
+                    aadharNumber: aadharNumber,  
+                    phoneNumber: phoneNumber
+                },
+                registrationTime: new Date().toISOString(),
+                timestamp: new Date().toLocaleString(),
+                status: 'waiting',
+                source: 'Patient Registration Form',
+                isActive: false
+            };
+            
+            try {
+                // Add to patient queue
+                const patientQueue = JSON.parse(localStorage.getItem('medikiosk_patient_queue') || '[]');
+                patientQueue.push(patientRecord);
+                localStorage.setItem('medikiosk_patient_queue', JSON.stringify(patientQueue));
+                
+                // Add to doctor queue  
+                const doctorQueue = JSON.parse(localStorage.getItem('medikiosk_doctor_queue_persistent') || '[]');
+                doctorQueue.push(patientRecord);
+                localStorage.setItem('medikiosk_doctor_queue_persistent', JSON.stringify(doctorQueue));
+                
+                console.log('✅ Patient added to both queues');
+                
+                // Create session
+                localStorage.setItem('medikiosk_patient_session', JSON.stringify({
+                    aadharNumber: aadharNumber,
+                    patientName: fullName,
+                    registrationComplete: true,
+                    sessionStart: new Date().toISOString()
+                }));
+                
+                localStorage.removeItem('medikiosk_registration_aadhar');
+                
+                alert('✅ Registration successful! You have been added to the doctor queue.');
+                
+                // Redirect to services
+                setTimeout(() => {
+                    window.location.href = 'patient-services.html';
+                }, 1000);
+                
+            } catch (error) {
+                console.error('Registration error:', error);
+                alert('Registration failed. Please try again.');
+            }
+        }
+    </script>
+    <script src="scripts/medikiosk-data.js">
+// Simple direct function for Continue button
+function directToServices() {
+    console.log("Direct to services function called");
+    
+    // Basic validation
+    const requiredFields = ['fullName', 'phoneNumber', 'age', 'aadharNumber', 'gender', 'bloodGroup', 'bp', 'weight'];
+    
+    for (let fieldId of requiredFields) {
+        const field = document.getElementById(fieldId);
+        if (!field || !field.value.trim()) {
+            alert(`Please fill in the ${fieldId} field`);
+            if (field) field.focus();
+            return;
+        }
+    }
+    
+    console.log("All fields validated, proceeding to patient services");
+    
+    // Save registration data
+    const registrationData = {
+        personalInfo: {
+            fullName: document.getElementById('fullName').value,
+            phoneNumber: document.getElementById('phoneNumber').value,
+            age: document.getElementById('age').value,
+            email: document.getElementById('email').value,
+            aadharNumber: document.getElementById('aadharNumber').value,
+            gender: document.getElementById('gender').value,
+            bloodGroup: document.getElementById('bloodGroup').value,
+            bp: document.getElementById('bp').value,
+            weight: document.getElementById('weight').value
+        },
+        registrationDate: new Date().toISOString()
+    };
+    
+    localStorage.setItem('medikiosk_patient_data', JSON.stringify(registrationData));
+    localStorage.setItem('medikiosk_patient_session', JSON.stringify({
+        aadharNumber: registrationData.personalInfo.aadharNumber,
+        patientName: registrationData.personalInfo.fullName,
+        registrationComplete: true,
+        sessionStart: new Date().toISOString()
+    }));
+    
+    console.log("Data saved, redirecting to patient services");
+    
+    // Direct navigation
+    window.location.href = 'patient-services.html';
+}
+
+        // FIXED: Simple working registration function
+        function completeRegistration() {
+            console.log('🔄 Registration button clicked');
+            
+            // Get form values from your existing form fields
+            const fullName = document.getElementById('fullName')?.value || '';
+            const phoneNumber = document.getElementById('phoneNumber')?.value || '';
+            const aadharNumber = document.getElementById('aadharNumber')?.value || '';
+            
+            if (!fullName || !phoneNumber || !aadharNumber) {
+                alert('Please fill in required fields: Name, Phone, and Aadhar');
+                return;
+            }
+            
+            // Create patient record
+            const patientRecord = {
+                id: Date.now(),
+                name: fullName,
+                aadharNumber: aadharNumber,
+                phone: phoneNumber,
+                personalInfo: {
+                    fullName: fullName,
+                    aadharNumber: aadharNumber,  
+                    phoneNumber: phoneNumber
+                },
+                registrationTime: new Date().toISOString(),
+                timestamp: new Date().toLocaleString(),
+                status: 'waiting',
+                source: 'Patient Registration Form',
+                isActive: false
+            };
+            
+            try {
+                // Add to patient queue
+                const patientQueue = JSON.parse(localStorage.getItem('medikiosk_patient_queue') || '[]');
+                patientQueue.push(patientRecord);
+                localStorage.setItem('medikiosk_patient_queue', JSON.stringify(patientQueue));
+                
+                // Add to doctor queue  
+                const doctorQueue = JSON.parse(localStorage.getItem('medikiosk_doctor_queue_persistent') || '[]');
+                doctorQueue.push(patientRecord);
+                localStorage.setItem('medikiosk_doctor_queue_persistent', JSON.stringify(doctorQueue));
+                
+                console.log('✅ Patient added to both queues');
+                
+                // Create session
+                localStorage.setItem('medikiosk_patient_session', JSON.stringify({
+                    aadharNumber: aadharNumber,
+                    patientName: fullName,
+                    registrationComplete: true,
+                    sessionStart: new Date().toISOString()
+                }));
+                
+                localStorage.removeItem('medikiosk_registration_aadhar');
+                
+                alert('✅ Registration successful! You have been added to the doctor queue.');
+                
+                // Redirect to services
+                setTimeout(() => {
+                    window.location.href = 'patient-services.html';
+                }, 1000);
+                
+            } catch (error) {
+                console.error('Registration error:', error);
+                alert('Registration failed. Please try again.');
+            }
+        }
+    </script>
+<script>
+// Enhanced registration with queue integration
+document.addEventListener("DOMContentLoaded", function() {
+    console.log("Registration with queue integration loaded");
+    
+    // Check if pre-filled Aadhar from verification
+    const preFilledAadhar = localStorage.getItem('medikiosk_registration_aadhar');
+    if (preFilledAadhar) {
+        const aadharField = document.getElementById('aadharNumber');
+        if (aadharField) {
+            aadharField.value = preFilledAadhar;
+            aadharField.setAttribute('readonly', true);
+            console.log("Pre-filled Aadhar number:", preFilledAadhar);
+        }
+    }
+    
+    // Initialize registration flow
+    showSection('section-personal');
+    updateProgress();
+});
+
+// Override the completeRegistration function to integrate with queue system
+function completeRegistration() {
+    if (validateCurrentSection()) {
+        console.log("Completing registration with queue integration");
+        
+        // Collect all registration data
+        const registrationData = {
+            personalInfo: {
+                fullName: document.getElementById('fullName').value,
+                phoneNumber: document.getElementById('phoneNumber').value,
+                age: document.getElementById('age').value,
+                email: document.getElementById('email').value,
+                aadharNumber: document.getElementById('aadharNumber').value,
+                gender: document.getElementById('gender').value,
+                bloodGroup: document.getElementById('bloodGroup').value,
+                bp: document.getElementById('bp').value,
+                weight: document.getElementById('weight').value
+            },
+            security: {
+                password: document.getElementById('password').value
+            },
+            registrationDate: new Date().toISOString()
+        };
+        
+        console.log("Registration data collected:", registrationData);
+        
+        // Save to local storage
+        localStorage.setItem('medikiosk_patient_data', JSON.stringify(registrationData));
+        
+        // Store current patient session
+        localStorage.setItem('medikiosk_patient_session', JSON.stringify({
+            aadharNumber: registrationData.personalInfo.aadharNumber,
+            patientName: registrationData.personalInfo.fullName,
+            registrationComplete: true,
+            sessionStart: new Date().toISOString(),
+            status: 'registered'
+        }));
+        
+        // Clear pre-filled Aadhar
+        localStorage.removeItem('medikiosk_registration_aadhar');
+        
+        // Show loading
+        showLoading('Completing registration and setting up your profile...');
+        
+        // Show completion after delay
+        setTimeout(() => {
+            showRegistrationComplete();
+        }, 1500);
+    }
+}
+
+// Enhanced completion to mention clinical assessment
+function showRegistrationComplete() {
+    hideLoading();
+    
+    const modal = document.createElement('div');
+    modal.className = 'modal';
+    modal.style.display = 'flex';
+    modal.innerHTML = `
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 style="color: #4CAF50;">
+                    <i class="fas fa-check-circle"></i> Registration Completed!
+                </h3>
+            </div>
+            <div class="modal-body">
+                <div style="text-align: center; padding: 20px;">
+                    <div style="font-size: 4rem; color: #4CAF50; margin-bottom: 20px;">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h3>Welcome to Medikiosk!</h3>
+                    <p>Your registration has been completed successfully.</p>
+                    <p>You can now access our services including document upload and clinical assessment.</p>
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 8px; margin: 20px 0;">
+                        <p style="color: #1976d2; margin: 0; font-weight: 500;">
+                            <i class="fas fa-info-circle"></i> Next Step: Upload your prescription documents for clinical assessment
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="goToPatientServices()">
+                    <i class="fas fa-arrow-right"></i>
+                    Continue to Services
+                </button>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+}
+
+// Ensure navigation works
+function goToPatientServices() {
+    console.log("Navigating to patient services after registration");
+    window.location.href = 'patient-services.html';
+}
+
+function debugRegistration() {
+    const patientData = localStorage.getItem('medikiosk_patient_data');
+    const sessionData = localStorage.getItem('medikiosk_patient_session');
+    
+    console.log("Current patient data:", patientData ? JSON.parse(patientData) : "None");
+    console.log("Current session data:", sessionData ? JSON.parse(sessionData) : "None");
+}
+
+// Add debug shortcut
+document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 'r') {
+        e.preventDefault();
+        debugRegistration();
+    }
+});
+
+// Simple direct function for Continue button
+function directToServices() {
+    console.log("Direct to services function called");
+    
+    // Basic validation
+    const requiredFields = ['fullName', 'phoneNumber', 'age', 'aadharNumber', 'gender', 'bloodGroup', 'bp', 'weight'];
+    
+    for (let fieldId of requiredFields) {
+        const field = document.getElementById(fieldId);
+        if (!field || !field.value.trim()) {
+            alert(`Please fill in the ${fieldId} field`);
+            if (field) field.focus();
+            return;
+        }
+    }
+    
+    console.log("All fields validated, proceeding to patient services");
+    
+    // Save registration data
+    const registrationData = {
+        personalInfo: {
+            fullName: document.getElementById('fullName').value,
+            phoneNumber: document.getElementById('phoneNumber').value,
+            age: document.getElementById('age').value,
+            email: document.getElementById('email').value,
+            aadharNumber: document.getElementById('aadharNumber').value,
+            gender: document.getElementById('gender').value,
+            bloodGroup: document.getElementById('bloodGroup').value,
+            bp: document.getElementById('bp').value,
+            weight: document.getElementById('weight').value
+        },
+        registrationDate: new Date().toISOString()
+    };
+    
+    localStorage.setItem('medikiosk_patient_data', JSON.stringify(registrationData));
+    localStorage.setItem('medikiosk_patient_session', JSON.stringify({
+        aadharNumber: registrationData.personalInfo.aadharNumber,
+        patientName: registrationData.personalInfo.fullName,
+        registrationComplete: true,
+        sessionStart: new Date().toISOString()
+    }));
+    
+    console.log("Data saved, redirecting to patient services");
+    
+    // Direct navigation
+    window.location.href = 'patient-services.html';
+}
+
+        // FIXED: Simple working registration function
+        function completeRegistration() {
+            console.log('🔄 Registration button clicked');
+            
+            // Get form values from your existing form fields
+            const fullName = document.getElementById('fullName')?.value || '';
+            const phoneNumber = document.getElementById('phoneNumber')?.value || '';
+            const aadharNumber = document.getElementById('aadharNumber')?.value || '';
+            
+            if (!fullName || !phoneNumber || !aadharNumber) {
+                alert('Please fill in required fields: Name, Phone, and Aadhar');
+                return;
+            }
+            
+            // Create patient record
+            const patientRecord = {
+                id: Date.now(),
+                name: fullName,
+                aadharNumber: aadharNumber,
+                phone: phoneNumber,
+                personalInfo: {
+                    fullName: fullName,
+                    aadharNumber: aadharNumber,  
+                    phoneNumber: phoneNumber
+                },
+                registrationTime: new Date().toISOString(),
+                timestamp: new Date().toLocaleString(),
+                status: 'waiting',
+                source: 'Patient Registration Form',
+                isActive: false
+            };
+            
+            try {
+                // Add to patient queue
+                const patientQueue = JSON.parse(localStorage.getItem('medikiosk_patient_queue') || '[]');
+                patientQueue.push(patientRecord);
+                localStorage.setItem('medikiosk_patient_queue', JSON.stringify(patientQueue));
+                
+                // Add to doctor queue  
+                const doctorQueue = JSON.parse(localStorage.getItem('medikiosk_doctor_queue_persistent') || '[]');
+                doctorQueue.push(patientRecord);
+                localStorage.setItem('medikiosk_doctor_queue_persistent', JSON.stringify(doctorQueue));
+                
+                console.log('✅ Patient added to both queues');
+                
+                // Create session
+                localStorage.setItem('medikiosk_patient_session', JSON.stringify({
+                    aadharNumber: aadharNumber,
+                    patientName: fullName,
+                    registrationComplete: true,
+                    sessionStart: new Date().toISOString()
+                }));
+                
+                localStorage.removeItem('medikiosk_registration_aadhar');
+                
+                alert('✅ Registration successful! You have been added to the doctor queue.');
+                
+                // Redirect to services
+                setTimeout(() => {
+                    window.location.href = 'patient-services.html';
+                }, 1000);
+                
+            } catch (error) {
+                console.error('Registration error:', error);
+                alert('Registration failed. Please try again.');
+            }
+        }
+<script>
+function getRegistrationAadhar() {
+    const fieldValue = document.getElementById('aadharNumber')?.value || '';
+    return fieldValue.replace(/\D/g, '')
+        || (localStorage.getItem('medikiosk_registration_aadhar') || '').replace(/\D/g, '')
+        || (localStorage.getItem('medikiosk_verified_aadhar') || '').replace(/\D/g, '');
+}
+
+function collectRegistrationPatient() {
+    const aadharNumber = getRegistrationAadhar();
+    const personalInfo = {
+        fullName: document.getElementById('fullName')?.value.trim() || '',
+        phoneNumber: document.getElementById('phoneNumber')?.value.trim() || '',
+        age: document.getElementById('age')?.value.trim() || '',
+        email: document.getElementById('email')?.value.trim() || '',
+        aadharNumber,
+        gender: document.getElementById('gender')?.value || '',
+        bloodGroup: document.getElementById('bloodGroup')?.value || '',
+        bp: document.getElementById('bp')?.value.trim() || '',
+        weight: document.getElementById('weight')?.value.trim() || ''
+    };
+
+    return {
+        id: 'PT_' + aadharNumber,
+        aadharNumber,
+        fullName: personalInfo.fullName,
+        phoneNumber: personalInfo.phoneNumber,
+        age: personalInfo.age,
+        bloodGroup: personalInfo.bloodGroup,
+        personalInfo,
+        registrationDate: new Date().toISOString(),
+        status: 'registered',
+        source: 'Patient Registration Form'
+    };
+}
+
+function upsertPatientInQueue(patientRecord, key) {
+    const queue = JSON.parse(localStorage.getItem(key) || '[]');
+    const existingIndex = queue.findIndex(patient => {
+        const storedAadhar = String(patient.aadharNumber || patient.personalInfo?.aadharNumber || '').replace(/\s/g, '');
+        return storedAadhar === patientRecord.aadharNumber;
+    });
+
+    if (existingIndex >= 0) {
+        queue[existingIndex] = { ...queue[existingIndex], ...patientRecord };
+    } else {
+        queue.push(patientRecord);
+    }
+
+    localStorage.setItem(key, JSON.stringify(queue));
+}
+
+function completeRegistration() {
+    const patientRecord = collectRegistrationPatient();
+
+    if (!patientRecord.personalInfo.fullName || !patientRecord.personalInfo.phoneNumber || !patientRecord.aadharNumber) {
+        alert('Please fill in required fields: Name, Phone, and Aadhar');
+        return;
+    }
+
+    if (!/^\d{12}$/.test(patientRecord.aadharNumber)) {
+        alert('Please enter a valid 12-digit Aadhar number');
+        return;
+    }
+
+    localStorage.setItem('medikiosk_patient_data', JSON.stringify(patientRecord));
+    localStorage.setItem('medikiosk_patient_session', JSON.stringify({
+        aadharNumber: patientRecord.aadharNumber,
+        patientName: patientRecord.fullName,
+        registrationComplete: true,
+        sessionStart: new Date().toISOString(),
+        status: 'registered'
+    }));
+
+    upsertPatientInQueue(patientRecord, 'medikiosk_patient_queue');
+    upsertPatientInQueue(patientRecord, 'medikiosk_doctor_queue_persistent');
+
+    localStorage.removeItem('medikiosk_registration_aadhar');
+    localStorage.removeItem('medikiosk_verified_aadhar');
+
+    alert('Registration successful. Please upload your documents next.');
+    window.location.href = 'document-upload.html';
+}
+</script>
+<script src="scripts/registration.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

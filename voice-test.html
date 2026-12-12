@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Test - Medikiosk</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/language.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .test-container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .test-section {
+            margin: 2rem 0;
+            padding: 1.5rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background: #f9f9f9;
+        }
+        
+        .test-button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 0.5rem;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .test-button:hover {
+            background: var(--primary-dark);
+        }
+        
+        .test-button.listening {
+            background: #dc3545;
+            animation: pulse 1s infinite;
+        }
+        
+        .test-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            margin: 0.5rem 0;
+        }
+        
+        .test-result {
+            background: #e8f5e8;
+            border: 1px solid #4caf50;
+            border-radius: 4px;
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+            font-family: monospace;
+        }
+        
+        .test-error {
+            background: #ffe8e8;
+            border: 1px solid #f44336;
+            border-radius: 4px;
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+            color: #d32f2f;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-good { background: #4caf50; }
+        .status-warn { background: #ff9800; }
+        .status-error { background: #f44336; }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .permission-section {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .log-area {
+            background: #f1f1f1;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 1rem;
+            height: 150px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <div class="logo-text">
+                        <h1>Voice Test - Medikiosk</h1>
+                        <p class="tagline">Voice Recognition Diagnostic Tool</p>
+                    </div>
+                </div>
+                <div class="nav-links">
+                    <a href="index.html">← Back to Home</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="test-container">
+        <h1>🎤 Voice System Diagnostic</h1>
+        <p>This page helps test and diagnose voice input and speech recognition issues.</p>
+
+        <!-- Browser Compatibility Section -->
+        <div class="test-section">
+            <h2><span id="compat-status" class="status-indicator"></span>Browser Compatibility</h2>
+            <div id="compatibility-results"></div>
+        </div>
+
+        <!-- Permission Section -->
+        <div class="permission-section">
+            <h3>🔒 Microphone Permissions</h3>
+            <p>Voice input requires microphone access. Click the button below to request permissions:</p>
+            <button class="test-button" onclick="requestMicrophonePermission()">
+                <i class="fas fa-microphone"></i> Request Microphone Access
+            </button>
+            <div id="permission-status"></div>
+        </div>
+
+        <!-- Speech Synthesis Test -->
+        <div class="test-section">
+            <h2><span id="tts-status" class="status-indicator"></span>Text-to-Speech Test</h2>
+            <p>Test if the browser can speak text:</p>
+            <input type="text" class="test-input" id="tts-text" value="Hello, this is a voice test." placeholder="Enter text to speak">
+            <br>
+            <button class="test-button" onclick="testTextToSpeech()">
+                <i class="fas fa-volume-up"></i> Test Speech
+            </button>
+            <button class="test-button" onclick="stopSpeech()">
+                <i class="fas fa-stop"></i> Stop Speech
+            </button>
+        </div>
+
+        <!-- Speech Recognition Test -->
+        <div class="test-section">
+            <h2><span id="stt-status" class="status-indicator"></span>Speech Recognition Test</h2>
+            <p>Test if the browser can recognize your speech:</p>
+            <button class="test-button" id="recognition-btn" onclick="testSpeechRecognition()">
+                <i class="fas fa-microphone"></i> Start Recognition
+            </button>
+            <div id="recognition-results"></div>
+        </div>
+
+        <!-- Voice Input Test -->
+        <div class="test-section">
+            <h2>🎯 Voice Input Test</h2>
+            <p>Test voice input on form fields:</p>
+            <label for="test-name">Name:</label>
+            <input type="text" class="test-input" id="test-name" placeholder="Say your name">
+            
+            <label for="test-phone">Phone Number:</label>
+            <input type="tel" class="test-input" id="test-phone" placeholder="Say your phone number">
+            
+            <label for="test-message">Message:</label>
+            <textarea class="test-input" id="test-message" placeholder="Say your message" rows="3"></textarea>
+        </div>
+
+        <!-- Available Voices -->
+        <div class="test-section">
+            <h2>🗣️ Available Voices</h2>
+            <div id="voices-list"></div>
+        </div>
+
+        <!-- Debug Log -->
+        <div class="test-section">
+            <h2>📋 Debug Log</h2>
+            <div class="log-area" id="debug-log"></div>
+            <button class="test-button" onclick="clearLog()">Clear Log</button>
+        </div>
+    </div>
+
+    <script src="scripts/language.js"></script>
+    <script src="scripts/main.js"></script>
+    <script>
+        let debugLog = [];
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${type.toUpperCase()}: ${message}`;
+            debugLog.push(logEntry);
+            
+            const logArea = document.getElementById('debug-log');
+            if (logArea) {
+                logArea.innerHTML = debugLog.slice(-20).join('\n');
+                logArea.scrollTop = logArea.scrollHeight;
+            }
+            
+            console.log(logEntry);
+        }
+
+        function checkCompatibility() {
+            const results = document.getElementById('compatibility-results');
+            const status = document.getElementById('compat-status');
+            let html = '';
+            let allGood = true;
+
+            // Check Speech Recognition
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                html += '<p><span class="status-indicator status-good"></span>Speech Recognition: Supported</p>';
+                log('Speech Recognition: Supported');
+            } else {
+                html += '<p><span class="status-indicator status-error"></span>Speech Recognition: Not Supported</p>';
+                log('Speech Recognition: Not Supported', 'error');
+                allGood = false;
+            }
+
+            // Check Speech Synthesis
+            if ('speechSynthesis' in window) {
+                html += '<p><span class="status-indicator status-good"></span>Speech Synthesis: Supported</p>';
+                log('Speech Synthesis: Supported');
+            } else {
+                html += '<p><span class="status-indicator status-error"></span>Speech Synthesis: Not Supported</p>';
+                log('Speech Synthesis: Not Supported', 'error');
+                allGood = false;
+            }
+
+            // Check HTTPS
+            if (location.protocol === 'https:' || location.hostname === 'localhost') {
+                html += '<p><span class="status-indicator status-good"></span>Secure Context: Yes (HTTPS or localhost)</p>';
+                log('Secure Context: Yes');
+            } else {
+                html += '<p><span class="status-indicator status-warn"></span>Secure Context: No (HTTP) - Voice features may be limited</p>';
+                log('Secure Context: No - Voice features may be limited', 'warn');
+                allGood = false;
+            }
+
+            results.innerHTML = html;
+            status.className = `status-indicator ${allGood ? 'status-good' : 'status-error'}`;
+        }
+
+        async function requestMicrophonePermission() {
+            try {
+                log('Requesting microphone permission...');
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                
+                // Permission granted
+                document.getElementById('permission-status').innerHTML = 
+                    '<p style="color: green;"><i class="fas fa-check"></i> Microphone access granted!</p>';
+                log('Microphone permission granted');
+                
+                // Stop the stream as we don't need it
+                stream.getTracks().forEach(track => track.stop());
+                
+            } catch (error) {
+                document.getElementById('permission-status').innerHTML = 
+                    `<p style="color: red;"><i class="fas fa-times"></i> Microphone access denied: ${error.message}</p>`;
+                log(`Microphone permission denied: ${error.message}`, 'error');
+            }
+        }
+
+        function testTextToSpeech() {
+            const text = document.getElementById('tts-text').value;
+            const status = document.getElementById('tts-status');
+            
+            if (!text) {
+                log('No text provided for TTS test', 'warn');
+                return;
+            }
+
+            try {
+                log(`Testing TTS with text: "${text}"`);
+                speak(text);
+                status.className = 'status-indicator status-good';
+                log('TTS test initiated successfully');
+            } catch (error) {
+                status.className = 'status-indicator status-error';
+                log(`TTS test failed: ${error.message}`, 'error');
+            }
+        }
+
+        function stopSpeech() {
+            if (window.speechSynthesis) {
+                speechSynthesis.cancel();
+                log('Speech stopped');
+            }
+        }
+
+        function testSpeechRecognition() {
+            const btn = document.getElementById('recognition-btn');
+            const results = document.getElementById('recognition-results');
+            const status = document.getElementById('stt-status');
+
+            if (Medikiosk.isListening) {
+                stopListening();
+                btn.innerHTML = '<i class="fas fa-microphone"></i> Start Recognition';
+                btn.classList.remove('listening');
+                return;
+            }
+
+            log('Starting speech recognition test...');
+            btn.innerHTML = '<i class="fas fa-stop"></i> Stop Recognition';
+            btn.classList.add('listening');
+
+            const success = startListening(function(transcript, confidence) {
+                log(`Speech recognized: "${transcript}" (confidence: ${confidence})`);
+                
+                results.innerHTML += `
+                    <div class="test-result">
+                        <strong>Recognized:</strong> "${transcript}"<br>
+                        <strong>Confidence:</strong> ${confidence ? (confidence * 100).toFixed(1) + '%' : 'N/A'}<br>
+                        <strong>Time:</strong> ${new Date().toLocaleTimeString()}
+                    </div>
+                `;
+                
+                btn.innerHTML = '<i class="fas fa-microphone"></i> Start Recognition';
+                btn.classList.remove('listening');
+                status.className = 'status-indicator status-good';
+            });
+
+            if (!success) {
+                btn.innerHTML = '<i class="fas fa-microphone"></i> Start Recognition';
+                btn.classList.remove('listening');
+                status.className = 'status-indicator status-error';
+                results.innerHTML += '<div class="test-error">Failed to start speech recognition</div>';
+            }
+        }
+
+        function listAvailableVoices() {
+            const voicesList = document.getElementById('voices-list');
+            const voices = speechSynthesis.getVoices();
+            
+            if (voices.length === 0) {
+                voicesList.innerHTML = '<p>No voices available or still loading...</p>';
+                return;
+            }
+
+            let html = '<h4>Available Voices:</h4><ul>';
+            voices.forEach((voice, index) => {
+                html += `<li><strong>${voice.name}</strong> (${voice.lang}) ${voice.default ? '- Default' : ''}</li>`;
+            });
+            html += '</ul>';
+            
+            voicesList.innerHTML = html;
+            log(`Found ${voices.length} voices`);
+        }
+
+        function clearLog() {
+            debugLog = [];
+            document.getElementById('debug-log').innerHTML = '';
+        }
+
+        // Initialize tests
+        document.addEventListener('DOMContentLoaded', function() {
+            log('Voice test page loaded');
+            checkCompatibility();
+            
+            // List voices after a short delay to allow them to load
+            setTimeout(() => {
+                listAvailableVoices();
+            }, 1000);
+            
+            // Update voices list when voices change
+            speechSynthesis.addEventListener('voiceschanged', listAvailableVoices);
+            
+            // Set up TTS status
+            if ('speechSynthesis' in window) {
+                document.getElementById('tts-status').className = 'status-indicator status-good';
+            } else {
+                document.getElementById('tts-status').className = 'status-indicator status-error';
+            }
+            
+            // Set up STT status
+            if (Medikiosk.recognition) {
+                document.getElementById('stt-status').className = 'status-indicator status-good';
+            } else {
+                document.getElementById('stt-status').className = 'status-indicator status-error';
+            }
+        });
+    </script>
+</body>
+</html>

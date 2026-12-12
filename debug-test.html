@@ -1,0 +1,58 @@
+﻿<!DOCTYPE html>
+<html>
+<head><title>Debug Test</title></head>
+<body>
+    <h2>Manual Prescription Test</h2>
+    <button onclick="savePrescriptionData()">Save Test Prescription Data</button>
+    <button onclick="checkPrescriptionData()">Check Prescription Data</button>
+    <button onclick="clearData()">Clear Data</button>
+    <button onclick="goToClinical()">Go to Clinical Assessment</button>
+    
+    <div id="debug-result" style="margin: 20px; padding: 10px; border: 1px solid #ccc;"></div>
+    
+    <script>
+    function savePrescriptionData() {
+        const testData = {
+            extractedMedicines: ["TAB. ABCIXIMAB", "TAB. VOMILAST", "CAP. ZOCLAR 500", "TAB. GESTARKIND 10/SR"],
+            chiefComplaints: ["Fever with chills for 4 days", "Headache for 2 days"],
+            diagnosis: "Malaria"
+        };
+        
+        localStorage.setItem("medikiosk_prescription_demo", JSON.stringify(testData));
+        document.getElementById("debug-result").innerHTML = "<p style='color: green;'>✓ Prescription data saved!</p>";
+        console.log("Saved prescription data:", testData);
+    }
+    
+    function checkPrescriptionData() {
+        const data = localStorage.getItem("medikiosk_prescription_demo");
+        const resultDiv = document.getElementById("debug-result");
+        
+        if (data) {
+            try {
+                const parsed = JSON.parse(data);
+                resultDiv.innerHTML = `
+                    <p style='color: green;'>✓ Data found:</p>
+                    <pre>${JSON.stringify(parsed, null, 2)}</pre>
+                `;
+                console.log("Found prescription data:", parsed);
+            } catch (error) {
+                resultDiv.innerHTML = `<p style='color: red;'>Error: ${error.message}</p>`;
+            }
+        } else {
+            resultDiv.innerHTML = "<p style='color: red;'>No prescription data found</p>";
+            console.log("No prescription data found");
+        }
+    }
+    
+    function clearData() {
+        localStorage.removeItem("medikiosk_prescription_demo");
+        document.getElementById("debug-result").innerHTML = "<p>Data cleared</p>";
+        console.log("Prescription data cleared");
+    }
+    
+    function goToClinical() {
+        window.location.href = "clinical-assessment.html";
+    }
+    </script>
+</body>
+</html>

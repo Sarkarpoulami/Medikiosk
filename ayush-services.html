@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AYUSH Services - MediKiosk</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            min-height: 100vh;
+            color: #1f2937;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+        }
+        
+        .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: 15px;
+            transition: all 0.2s;
+        }
+        
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .main-title {
+            font-size: 2.5rem;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        
+        .welcome-text {
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        
+        .service-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #10b981;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .service-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(16, 185, 129, 0.2);
+        }
+        
+        .service-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px auto;
+            font-size: 2rem;
+            color: white;
+        }
+        
+        .service-title {
+            font-size: 1.4rem;
+            color: #10b981;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .service-desc {
+            color: #6b7280;
+            line-height: 1.6;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .start-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.2s;
+        }
+        
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        }
+        
+        /* Different colors for different systems */
+        .ayurveda-card { border-left-color: #10b981; }
+        .ayurveda-card .service-icon { background: linear-gradient(135deg, #10b981, #059669); }
+        
+        .herbal-card { border-left-color: #059669; }
+        .herbal-card .service-icon { background: linear-gradient(135deg, #059669, #047857); }
+        
+        .yoga-card { border-left-color: #7c3aed; }
+        .yoga-card .service-icon { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
+        
+        .unani-card { border-left-color: #0369a1; }
+        .unani-card .service-icon { background: linear-gradient(135deg, #0369a1, #075985); }
+        
+        .homeo-card { border-left-color: #dc2626; }
+        .homeo-card .service-icon { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+        
+        .siddha-card { border-left-color: #ea580c; }
+        .siddha-card .service-icon { background: linear-gradient(135deg, #ea580c, #c2410c); }
+        
+        /* Assessment Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 700px;
+            height: 85%;
+            margin: 5% auto;
+            border-radius: 15px;
+            padding: 30px;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .assessment-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #10b981;
+        }
+        
+        .progress-container {
+            margin: 25px 0;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #e5e7eb;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #059669);
+            border-radius: 6px;
+            transition: width 0.4s ease;
+            width: 0%;
+        }
+        
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+        
+        .question-section {
+            margin: 30px 0;
+        }
+        
+        .question-number {
+            color: #10b981;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .question-text {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            color: #1f2937;
+            line-height: 1.6;
+        }
+        
+        .options-container {
+            display: grid;
+            gap: 12px;
+        }
+        
+        .option {
+            padding: 18px 20px;
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+        }
+        
+        .option:hover {
+            border-color: #10b981;
+            background: #f0fdf4;
+            transform: translateY(-2px);
+        }
+        
+        .option.selected {
+            background: #10b981;
+            color: white;
+            border-color: #10b981;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        .nav-btn {
+            background: #10b981;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .nav-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+        
+        .nav-btn.secondary {
+            background: #6b7280;
+        }
+        
+        .summary {
+            display: none;
+            text-align: center;
+        }
+        
+        .summary.show {
+            display: block;
+        }
+        
+        .summary-card {
+            background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            text-align: left;
+            border: 1px solid #10b981;
+        }
+        
+        .summary-card h3 {
+            color: #10b981;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                width: 95%;
+                height: 90%;
+                margin: 5% auto;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="patient-services.html" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back to Services
+        </a>
+        <h1 class="main-title">
+            <i class="fas fa-leaf"></i> AYUSH Traditional Medicine Services
+        </h1>
+        <p class="subtitle">Interactive Assessment Systems - पारंपरिक चिकित्सा मूल्यांकन</p>
+    </div>
+    
+    <div class="container">
+        <div class="welcome-text">
+            <h2 style="font-size: 2rem; color: #10b981; margin-bottom: 15px;">
+                Choose Your Traditional Medicine Assessment
+            </h2>
+            <p style="font-size: 1.1rem; color: #6b7280;">
+                Each interactive assessment takes 10-15 minutes and provides detailed traditional medicine evaluation 
+                based on classical principles and modern AI technology.
+            </p>
+        </div>
+        
+        <div class="services-grid">
+            <div class="service-card ayurveda-card" onclick="startAssessment('ayurveda')">
+                <div class="service-icon">
+                    <i class="fas fa-spa"></i>
+                </div>
+                <h3 class="service-title">Ayurvedic Assessment</h3>
+                <p class="service-desc">
+                    Complete constitutional analysis with Prakriti evaluation, Agni assessment, 
+                    and traditional diagnostic principles following classical Ayurvedic methodology.
+                </p>
+                <button class="start-btn">
+                    <i class="fas fa-play"></i> Start Interactive Assessment
+                </button>
+            </div>
+            
+            <div class="service-card herbal-card" onclick="startAssessment('herbal')">
+                <div class="service-icon">
+                    <i class="fas fa-seedling"></i>
+                </div>
+                <h3 class="service-title">Herbal Medicine Consultation</h3>
+                <p class="service-desc">
+                    Comprehensive Dravyaguna assessment with herb usage analysis, botanical allergy screening, 
+                    and drug interaction safety evaluation for optimal herbal therapy.
+                </p>
+                <button class="start-btn">
+                    <i class="fas fa-leaf"></i> Start Herbal Assessment
+                </button>
+            </div>
+            
+            <div class="service-card yoga-card" onclick="startAssessment('yoga')">
+                <div class="service-icon">
+                    <i class="fas fa-om"></i>
+                </div>
+                <h3 class="service-title">Yoga & Naturopathy</h3>
+                <p class="service-desc">
+                    Physical limitations assessment, respiratory evaluation, stress analysis, 
+                    and personalized yoga therapy program development for holistic wellness.
+                </p>
+                <button class="start-btn">
+                    <i class="fas fa-meditation"></i> Start Yoga Assessment
+                </button>
+            </div>
+            
+            <div class="service-card unani-card" onclick="startAssessment('unani')">
+                <div class="service-icon">
+                    <i class="fas fa-moon"></i>
+                </div>
+                <h3 class="service-title">Unani Medicine</h3>
+                <p class="service-desc">
+                    Classical Mizaj evaluation and Asbab-e-Sittah Zaruriyah assessment 
+                    based on traditional Unani medicine principles for temperament balance.
+                </p>
+                <button class="start-btn">
+                    <i class="fas fa-crescent-moon"></i> Start Unani Assessment
+                </button>
+            </div>
+            
+            <div class="service-card homeo-card" onclick="startAssessment('homeopathy')">
+                <div class="service-icon">
+                    <i class="fas fa-pills"></i>
+                </div>
+                <h3 class="service-title">Classical Homeopathy</h3>
+                <p class="service-desc">
+                    Detailed modalities assessment, physical generals evaluation, mental state analysis, 
+                    and constitutional case-taking for individualized homeopathic treatment.
+                </p>
+                <button class="start-btn">
+                    <i class="fas fa-flask"></i> Start Homeopathy Assessment
+                </button>
+            </div>
+            
+            <div class="service-card siddha-card" onclick="startAssessment('siddha')">
+                <div class="service-icon">
+                    <i class="fas fa-mortar-pestle"></i>
+                </div>
+                <h3 class="service-title">Siddha System</h3>
+                <p class="service-desc">
+                    Ancient Tamil medical assessment with Mukkutram analysis and Envagai Thervu examination 
+                    integrating traditional diagnostic methods with modern evaluation techniques.
+                </p>
+                <button class="start-btn">
+                    <i class="fas fa-vial"></i> Start Siddha Assessment
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Assessment Modal -->
+    <div class="modal" id="assessmentModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeAssessment()">
+                <i class="fas fa-times"></i> Close
+            </button>
+            
+            <div class="assessment-header">
+                <h2 id="assessmentTitle">Assessment</h2>
+                <p id="assessmentSubtitle">Traditional Medicine Evaluation</p>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText">Question 0 of 0</div>
+            </div>
+            
+            <div id="questionContainer"></div>
+            
+            <div class="summary" id="summarySection">
+                <h2><i class="fas fa-check-circle"></i> Assessment Complete!</h2>
+                <div id="summaryContent"></div>
+                <div style="margin-top: 30px;">
+                    <button class="nav-btn" onclick="submitAssessment()">
+                        <i class="fas fa-user-md"></i> Submit to Doctor
+                    </button>
+                    <button class="nav-btn secondary" onclick="restartAssessment()" style="margin-left: 15px;">
+                        <i class="fas fa-redo"></i> Restart Assessment
+                    </button>
+                </div>
+            </div>
+            
+            <div class="navigation" id="navigationButtons">
+                <button class="nav-btn secondary" onclick="previousQuestion()" id="prevBtn" disabled>
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="nav-btn" onclick="nextQuestion()" id="nextBtn" disabled>
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // AYUSH Assessment System
+        let currentSystem = '';
+        let currentQuestion = 0;
+        let responses = {};
+        let questions = {};
+        
+        // Initialize question sets for each system
+        questions.ayurveda = [
+            {
+                text: "What is your main health concern that brought you here today?",
+                hindi: "आज आपको यहां लाने वाली मुख्य स्वास्थ्य समस्या क्या है?",
+                options: [
+                    "Digestive issues (पाचन संबंधी समस्याएं)",
+                    "Joint/muscle pain (जोड़ों/मांसपेशियों में दर्द)",
+                    "Skin problems (त्वचा की समस्याएं)",
+                    "Stress/sleep issues (तनाव/नींद की समस्याएं)",
+                    "Respiratory problems (सांस की समस्याएं)"
+                ]
+            },
+            {
+                text: "How would you describe your appetite and digestion (Agni)?",
+                hindi: "अपनी भूख और पाचन शक्ति का वर्णन कैसे करेंगे?",
+                options: [
+                    "Low appetite, slow digestion (कम भूख, धीमा पाचन)",
+                    "Strong hunger, gets irritable if delayed (तेज भूख, देर होने पर चिड़चिड़ाहट)",
+                    "Irregular appetite (अनियमित भूख)",
+                    "Balanced appetite and digestion (संतुलित भूख और पाचन)"
+                ]
+            },
+            {
+                text: "How does your body react to cold weather and dry conditions?",
+                hindi: "ठंड और सूखे मौसम में आपका शरीर कैसे प्रतिक्रिया करता है?",
+                options: [
+                    "Very uncomfortable, joints become stiff (बहुत परेशानी, जोड़ अकड़ जाते हैं)",
+                    "Mild discomfort but manageable (हल्की परेशानी लेकिन सहनीय)",
+                    "No significant effect (कोई खास प्रभाव नहीं)",
+                    "Feel better in cold weather (ठंड में बेहतर लगता है)"
+                ]
+            },
+            {
+                text: "How do you handle stress, heat, and spicy foods?",
+                hindi: "तनाव, गर्मी और तीखे भोजन को कैसे सहन करते हैं?",
+                options: [
+                    "Get irritated and angry easily (जल्दी चिढ़ जाता हूं और गुस्सा आता है)",
+                    "Moderate tolerance, some discomfort (मध्यम सहनशीलता, थोड़ी परेशानी)",
+                    "Handle reasonably well (अच्छी तरह संभाल लेता हूं)",
+                    "Very calm and composed (बहुत शांत और संयमित)"
+                ]
+            },
+            {
+                text: "What is your typical sleep pattern and quality?",
+                hindi: "आपकी सामान्य नींद का पैटर्न और गुणवत्ता कैसी है?",
+                options: [
+                    "Light sleep, wake frequently (हल्की नींद, बार-बार जागना)",
+                    "Deep sleep but get hot easily (गहरी नींद लेकिन गर्मी लगती है)",
+                    "Heavy sleep, difficult to wake up (गहरी नींद, उठने में मुश्किल)",
+                    "Balanced, refreshing sleep (संतुलित, आरामदायक नींद)"
+                ]
+            }
+        ];
+        
+        questions.herbal = [
+            {
+                text: "Are you currently taking any herbal supplements or traditional medicines?",
+                options: [
+                    "Ashwagandha for stress and energy",
+                    "Turmeric/Haldi for inflammation",
+                    "Triphala for digestion",
+                    "Giloy for immunity",
+                    "Other herbal supplements",
+                    "No herbal medicines currently"
+                ]
+            },
+            {
+                text: "Do you have any known allergies to plants, herbs, or natural substances?",
+                options: [
+                    "No known allergies to plants or herbs",
+                    "Pollen allergies (seasonal)",
+                    "Latex or plant sap reactions",
+                    "Specific herb or spice reactions",
+                    "Food-based plant allergies",
+                    "Skin reactions to topical herbs"
+                ]
+            },
+            {
+                text: "Are you currently taking any allopathic (modern) medications?",
+                options: [
+                    "Blood pressure medications",
+                    "Diabetes management drugs",
+                    "Heart or cardiac medications",
+                    "Pain relievers or anti-inflammatories",
+                    "Other prescription medications",
+                    "No allopathic medicines"
+                ]
+            },
+            {
+                text: "What are your primary wellness and health goals?",
+                options: [
+                    "Boost immune system and prevent illness",
+                    "Reduce inflammation and pain",
+                    "Manage stress and improve mental health",
+                    "Improve digestive health",
+                    "Better sleep quality",
+                    "General wellness and vitality"
+                ]
+            }
+        ];
+        
+        questions.yoga = [
+            {
+                text: "Do you have any physical limitations, injuries, or health conditions?",
+                options: [
+                    "Back or spinal issues",
+                    "Knee or joint problems",
+                    "Neck or shoulder pain",
+                    "Previous injuries or surgeries",
+                    "Chronic health conditions",
+                    "No significant physical limitations"
+                ]
+            },
+            {
+                text: "How would you rate your current flexibility and physical fitness?",
+                options: [
+                    "Very stiff and inflexible",
+                    "Somewhat stiff, limited range of motion",
+                    "Average flexibility",
+                    "Quite flexible and mobile",
+                    "Very flexible with good range of motion"
+                ]
+            },
+            {
+                text: "How are your breathing patterns during daily activities?",
+                options: [
+                    "Often feel short of breath",
+                    "Shallow or rapid breathing",
+                    "Normal breathing patterns",
+                    "Deep, controlled breathing naturally",
+                    "Practice breathing exercises regularly"
+                ]
+            },
+            {
+                text: "What is your typical stress level and how do you manage it?",
+                options: [
+                    "Very high stress, difficulty managing",
+                    "Moderate stress levels",
+                    "Low stress, generally relaxed",
+                    "Very calm and peaceful",
+                    "Stress levels vary significantly"
+                ]
+            },
+            {
+                text: "How much time can you realistically commit to daily yoga practice?",
+                options: [
+                    "30+ minutes daily",
+                    "15-30 minutes daily",
+                    "A few times per week",
+                    "Weekends only",
+                    "Irregular, when possible"
+                ]
+            }
+        ];
+        
+        questions.unani = [
+            {
+                text: "How do you generally feel in different weather conditions (Hawa)?",
+                options: [
+                    "Better in warm, dry weather",
+                    "Better in cool, moist conditions",
+                    "Comfortable in moderate weather",
+                    "Weather changes don't affect me much"
+                ]
+            },
+            {
+                text: "What are your food preferences and eating habits (Makul-o-Mashrub)?",
+                options: [
+                    "Prefer warm, cooked foods",
+                    "Like cold, raw foods and salads",
+                    "Mixed preferences, balanced diet",
+                    "Follow specific dietary restrictions"
+                ]
+            },
+            {
+                text: "How would you describe your sleep patterns and quality (Naum-o-Yaqzah)?",
+                options: [
+                    "Early sleeper, early riser",
+                    "Late sleeper, late riser",
+                    "Irregular sleep patterns",
+                    "Good sleep quality overall"
+                ]
+            },
+            {
+                text: "How do you balance physical activity and rest (Harkat-o-Sukun)?",
+                options: [
+                    "High energy, very active lifestyle",
+                    "Moderate activity levels",
+                    "Prefer rest and relaxation",
+                    "Good balance of activity and rest"
+                ]
+            }
+        ];
+        
+        questions.homeopathy = [
+            {
+                text: "When do your symptoms typically get worse (aggravating modalities)?",
+                options: [
+                    "Morning time",
+                    "Evening or night time",
+                    "During weather changes",
+                    "With physical movement",
+                    "During rest or inactivity",
+                    "No specific pattern"
+                ]
+            },
+            {
+                text: "What makes your symptoms feel better (ameliorating factors)?",
+                options: [
+                    "Warmth or heat application",
+                    "Cold or cool applications",
+                    "Movement and exercise",
+                    "Rest and lying down",
+                    "Fresh air and open spaces",
+                    "Pressure or firm touch"
+                ]
+            },
+            {
+                text: "How do you generally respond to temperature (thermal state)?",
+                options: [
+                    "Always feel cold, seek warmth",
+                    "Always feel hot, seek coolness",
+                    "Temperature sensitivity varies",
+                    "Comfortable with normal temperatures"
+                ]
+            },
+            {
+                text: "How do you respond to sympathy and consolation from others?",
+                options: [
+                    "Like sympathy and feel better with consolation",
+                    "Dislike sympathy, prefer to be alone",
+                    "Indifferent to sympathy",
+                    "Sometimes helpful, sometimes irritating"
+                ]
+            },
+            {
+                text: "What are your food cravings or aversions?",
+                options: [
+                    "Strong craving for salty foods",
+                    "Desire for sweet foods",
+                    "Prefer sour or spicy foods",
+                    "No specific cravings",
+                    "Definite food aversions or dislikes"
+                ]
+            }
+        ];
+        
+        questions.siddha = [
+            {
+                text: "How would you describe your tongue appearance and taste sensations (Na)?",
+                options: [
+                    "Dry tongue with altered taste",
+                    "Coated or thick tongue",
+                    "Normal tongue appearance and taste",
+                    "Excessive saliva production",
+                    "Persistent bitter taste in mouth"
+                ]
+            },
+            {
+                text: "Have you noticed any changes in your skin color or complexion (Niram)?",
+                options: [
+                    "Skin appears pale or dull",
+                    "Skin has reddish appearance",
+                    "Yellowish tint to skin",
+                    "Normal, healthy skin color",
+                    "Skin appears darker than usual"
+                ]
+            },
+            {
+                text: "How would you describe your voice and speech patterns (Mozhi)?",
+                options: [
+                    "Voice is weak or hoarse",
+                    "Voice is loud and strong",
+                    "Voice quality changes frequently",
+                    "Normal voice tone and clarity",
+                    "Voice gets tired easily"
+                ]
+            },
+            {
+                text: "How is your eye health and vision quality (Vizhi)?",
+                options: [
+                    "Eyes feel dry or irritated",
+                    "Eyes water frequently",
+                    "Vision problems or changes",
+                    "Normal, healthy eyes",
+                    "Eyes feel heavy or tired"
+                ]
+            },
+            {
+                text: "What is the nature of your bowel movements and urination (Malam & Neer)?",
+                options: [
+                    "Frequent constipation issues",
+                    "Loose stools frequently",
+                    "Normal, regular bowel movements",
+                    "Urination problems or changes",
+                    "Both bowel and urinary issues"
+                ]
+            }
+        ];
+        
+        async function startAssessment(system) {
+            currentSystem = system;
+            currentQuestion = 0;
+            responses = {};
+            const translate = window.ayushTranslate || (text => text);
+            
+            const titles = {
+                ayurveda: "🌿 Ayurvedic Constitutional Assessment",
+                herbal: "🌿 Herbal Medicine Consultation",
+                yoga: "🧘 Yoga & Naturopathy Evaluation",
+                unani: "🌙 Unani Medicine Assessment",
+                homeopathy: "💊 Classical Homeopathy Case-Taking",
+                siddha: "⚗️ Siddha System Evaluation"
+            };
+            
+            const subtitles = {
+                ayurveda: "Traditional Constitutional Analysis - Duration: 10-15 minutes",
+                herbal: "Dravyaguna Safety Assessment - Duration: 8-12 minutes",
+                yoga: "Physical & Mental Readiness Evaluation - Duration: 10-15 minutes",
+                unani: "Mizaj & Essential Factors Assessment - Duration: 8-12 minutes",
+                homeopathy: "Individualistic Case Taking - Duration: 12-18 minutes",
+                siddha: "Mukkutram & Envagai Thervu Analysis - Duration: 10-15 minutes"
+            };
+            
+            document.getElementById('assessmentTitle').textContent = translate(titles[system] || 'Assessment');
+            document.getElementById('assessmentSubtitle').textContent = translate(subtitles[system] || 'Traditional Medicine Evaluation');
+            document.getElementById('assessmentModal').style.display = 'block';
+            document.getElementById('summarySection').classList.remove('show');
+            document.getElementById('navigationButtons').style.display = 'flex';
+            document.getElementById('questionContainer').style.display = 'block';
+            
+            loadQuestion();
+
+            const translationsPromise = window.ayushPrepareTranslations
+                ? window.ayushPrepareTranslations()
+                : window.ayushTranslationsReady;
+            if (translationsPromise) {
+                Promise.resolve(translationsPromise).then(translationsReady => {
+                    if (!translationsReady || currentSystem !== system) return;
+                    document.getElementById('assessmentTitle').textContent = translate(titles[system] || 'Assessment');
+                    document.getElementById('assessmentSubtitle').textContent = translate(subtitles[system] || 'Traditional Medicine Evaluation');
+                    loadQuestion();
+                }).catch(error => {
+                    console.error('Could not prepare AYUSH assessment translations:', error);
+                });
+            }
+        }
+        
+        function loadQuestion() {
+            const questionsArray = questions[currentSystem];
+            const question = questionsArray[currentQuestion];
+            const translate = window.ayushTranslate || (text => text);
+            
+            if (!question) {
+                showSummary();
+                return;
+            }
+            
+            // Update progress
+            const progress = ((currentQuestion + 1) / questionsArray.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `${translate('Question')} ${currentQuestion + 1} ${translate('of')} ${questionsArray.length}`;
+            
+            // Create question HTML
+            const questionHTML = `
+                <div class="question-section">
+                    <div class="question-number">${translate('Question')} ${currentQuestion + 1} ${translate('of')} ${questionsArray.length}</div>
+                    <div class="question-text">${translate(question.text)}</div>
+                    ${question.hindi && (!window.LanguageManager || window.LanguageManager.getCurrentLanguage() !== 'bn') ? `<div style="font-style: italic; color: #6b7280; margin-bottom: 20px;">${question.hindi}</div>` : ''}
+                    <div class="options-container">
+                        ${question.options.map((option, index) => `
+                            <div class="option${responses[currentQuestion]?.answerIndex === index ? ' selected' : ''}" onclick="selectOption(${index})">${window.ayushTranslateOption ? window.ayushTranslateOption(option) : translate(option)}</div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('questionContainer').innerHTML = questionHTML;
+            
+            // Update navigation buttons
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            document.getElementById('nextBtn').disabled = !responses[currentQuestion];
+        }
+        
+        function selectOption(index) {
+            // Clear previous selections
+            document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            
+            // Select current option
+            document.querySelectorAll('.option')[index].classList.add('selected');
+            
+            // Store response
+            responses[currentQuestion] = {
+                questionText: questions[currentSystem][currentQuestion].text,
+                answerText: questions[currentSystem][currentQuestion].options[index],
+                answerIndex: index
+            };
+            
+            // Enable next button
+            document.getElementById('nextBtn').disabled = false;
+        }
+        
+        function nextQuestion() {
+            if (currentQuestion < questions[currentSystem].length - 1) {
+                currentQuestion++;
+                loadQuestion();
+            } else {
+                showSummary();
+            }
+        }
+        
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                loadQuestion();
+                
+                // Restore previous selection if it exists
+                if (responses[currentQuestion]) {
+                    setTimeout(() => {
+                        const options = document.querySelectorAll('.option');
+                        if (options[responses[currentQuestion].answerIndex]) {
+                            options[responses[currentQuestion].answerIndex].classList.add('selected');
+                            document.getElementById('nextBtn').disabled = false;
+                        }
+                    }, 100);
+                }
+            }
+        }
+        
+        function showSummary() {
+            document.getElementById('questionContainer').style.display = 'none';
+            document.getElementById('navigationButtons').style.display = 'none';
+            document.getElementById('summarySection').classList.add('show');
+            
+            generateSummary();
+        }
+        
+        function generateSummary() {
+            const analysis = analyzeResponses();
+            const translate = window.ayushTranslate || (text => text);
+            const summaryHTML = `
+                <div class="summary-card">
+                    <h3><i class="fas fa-clipboard-check"></i> ${translate('Assessment Summary')}</h3>
+                    <p><strong>${translate('System:')}</strong> ${translate(formatSystemName(currentSystem))}</p>
+                    <p><strong>${translate('Questions Completed:')}</strong> ${Object.keys(responses).length}</p>
+                    <p><strong>${translate('Assessment Date:')}</strong> ${new Date().toLocaleDateString(window.LanguageManager?.getCurrentLanguage() === 'bn' ? 'bn-BD' : undefined)}</p>
+                    <p><strong>${translate('Assessment ID:')}</strong> ${Date.now()}</p>
+                </div>
+                
+                <div class="summary-card">
+                    <h3><i class="fas fa-search"></i> ${translate('Key Findings')}</h3>
+                    ${analysis.findings.map(finding => `<p>• ${translate(finding)}</p>`).join('')}
+                </div>
+                
+                <div class="summary-card">
+                    <h3><i class="fas fa-lightbulb"></i> ${translate('Recommendations')}</h3>
+                    ${analysis.recommendations.map(rec => `<p>• ${translate(rec)}</p>`).join('')}
+                </div>
+                
+                <div class="summary-card">
+                    <h3><i class="fas fa-exclamation-triangle"></i> ${translate('Important Notes')}</h3>
+                    <p>• ${translate('This assessment is for informational and preparatory purposes only')}</p>
+                    <p>• ${translate(`Please consult with a qualified ${currentSystem} practitioner for proper diagnosis`)}</p>
+                    <p>• ${translate('Emergency or severe symptoms should be evaluated immediately')}</p>
+                    <p>• ${translate('Assessment data will be available to your consulting practitioner')}</p>
+                </div>
+            `;
+            
+            document.getElementById('summaryContent').innerHTML = summaryHTML;
+        }
+        
+        function analyzeResponses() {
+            const systemAnalysis = {
+                ayurveda: {
+                    findings: [
+                        "Constitutional pattern (Prakriti) assessment completed",
+                        "Digestive fire (Agni) evaluation recorded",
+                        "Weather and environmental sensitivity documented",
+                        "Stress response characteristics evaluated",
+                        "Sleep pattern and quality analysis completed"
+                    ],
+                    recommendations: [
+                        "Consult qualified Ayurvedic practitioner for detailed Prakriti analysis",
+                        "Follow seasonal dietary recommendations based on constitution",
+                        "Consider panchakarma therapy evaluation if indicated",
+                        "Implement appropriate daily routine (Dinacharya) modifications"
+                    ]
+                },
+                herbal: {
+                    findings: [
+                        "Current herbal usage patterns documented",
+                        "Allergy and sensitivity profile established",
+                        "Drug interaction potential evaluated",
+                        "Personal wellness goals identified and prioritized"
+                    ],
+                    recommendations: [
+                        "Review all herb-drug interactions with qualified practitioner",
+                        "Consider standardized, quality-assured herbal formulations",
+                        "Monitor for any adverse reactions during treatment",
+                        "Follow proper dosage, timing, and preparation guidelines"
+                    ]
+                },
+                yoga: {
+                    findings: [
+                        "Physical limitations and contraindications assessed",
+                        "Flexibility and fitness baseline established",
+                        "Respiratory patterns and capacity evaluated",
+                        "Stress levels and management capacity documented"
+                    ],
+                    recommendations: [
+                        "Start with gentle, beginner-appropriate yoga sequences",
+                        "Focus on pranayama (breath work) and basic postures",
+                        "Gradually build flexibility, strength, and endurance",
+                        "Incorporate meditation and stress-reduction techniques"
+                    ]
+                },
+                unani: {
+                    findings: [
+                        "Temperamental tendencies (Mizaj) characteristics noted",
+                        "Environmental preferences and responses documented",
+                        "Dietary patterns and preferences analyzed",
+                        "Sleep, activity, and lifestyle patterns recorded"
+                    ],
+                    recommendations: [
+                        "Follow dietary guidelines appropriate for your temperament",
+                        "Adjust lifestyle practices according to seasonal changes",
+                        "Consider traditional Unani therapeutic approaches",
+                        "Maintain balance in daily activities and rest periods"
+                    ]
+                },
+                homeopathy: {
+                    findings: [
+                        "Symptom modalities and timing patterns documented",
+                        "Constitutional characteristics and tendencies noted",
+                        "Thermal preferences and responses assessed",
+                        "Emotional and psychological response patterns recorded"
+                    ],
+                    recommendations: [
+                        "Detailed constitutional analysis required for remedy selection",
+                        "Consider individualized homeopathic treatment approach",
+                        "Maintain detailed symptom diary for ongoing assessment",
+                        "Schedule regular follow-ups with qualified homeopath"
+                    ]
+                },
+                siddha: {
+                    findings: [
+                        "Sensory examination (Envagai Thervu) parameters documented",
+                        "Physical appearance and constitutional signs noted",
+                        "Functional assessments of major systems completed",
+                        "Traditional diagnostic indicators recorded"
+                    ],
+                    recommendations: [
+                        "Follow traditional Siddha dietary and lifestyle guidelines",
+                        "Consider panchabootha (five elements) balancing approach",
+                        "Implement seasonal and constitutional modifications",
+                        "Regular monitoring with qualified Siddha practitioner"
+                    ]
+                }
+            };
+            
+            return systemAnalysis[currentSystem] || {
+                findings: ["Assessment completed successfully"],
+                recommendations: ["Consult with qualified practitioner"]
+            };
+        }
+        
+        function normalizeAadhar(value) {
+            return String(value || '').replace(/\s/g, '');
+        }
+
+        function getPatientAadhar(patient) {
+            return normalizeAadhar(patient?.aadharNumber || patient?.personalInfo?.aadharNumber);
+        }
+
+        function getCurrentPatient() {
+            const sources = [
+                localStorage.getItem('medikiosk_patient_data'),
+                localStorage.getItem('medikiosk_patient_session')
+            ];
+
+            for (const source of sources) {
+                if (!source) continue;
+                try {
+                    const patient = JSON.parse(source);
+                    if (getPatientAadhar(patient)) {
+                        return patient;
+                    }
+                } catch (error) {
+                    console.error('Unable to parse patient session:', error);
+                }
+            }
+
+            return null;
+        }
+
+        function formatSystemName(system) {
+            const names = {
+                ayurveda: 'Ayurvedic Assessment',
+                herbal: 'Herbal Medicine Consultation',
+                yoga: 'Yoga & Naturopathy',
+                unani: 'Unani Medicine',
+                homeopathy: 'Classical Homeopathy',
+                siddha: 'Siddha System'
+            };
+
+            return names[system] || `${system.charAt(0).toUpperCase() + system.slice(1)} Medicine`;
+        }
+
+        function saveAyushReportForDoctor(patient, assessmentData) {
+            const patientAadhar = getPatientAadhar(patient);
+            const storedPatient = JSON.parse(localStorage.getItem('medikiosk_patient_data') || '{}');
+            const personalInfo = {
+                ...(storedPatient.personalInfo || {}),
+                ...(patient.personalInfo || {})
+            };
+            const patientName = patient.fullName || patient.patientName || storedPatient.fullName || personalInfo.fullName || 'Patient';
+            const phoneNumber = patient.phoneNumber || storedPatient.phoneNumber || personalInfo.phoneNumber || '';
+            const assessmentDate = assessmentData.timestamp;
+            const ayushReport = {
+                ...assessmentData,
+                systemName: formatSystemName(assessmentData.system),
+                patientAadhar,
+                patientName
+            };
+            const responseList = Object.values(assessmentData.responses).map(response => ({
+                question: response.questionText,
+                response: response.answerText
+            }));
+            const ayushAssessment = {
+                ...(storedPatient.clinicalAssessment || {}),
+                type: 'AYUSH Assessment',
+                ayushSystem: assessmentData.system,
+                prescriptionType: ayushReport.systemName,
+                completedAt: assessmentDate,
+                chiefComplaints: responseList.length ? [responseList[0].response] : [],
+                clinicalFindings: assessmentData.summary.findings,
+                extractedMedicines: [],
+                responses: {
+                    ayush: responseList
+                },
+                summary: `
+                    <strong>${ayushReport.systemName}</strong><br>
+                    Questions completed: ${responseList.length}<br><br>
+                    <strong>Key Findings</strong><br>
+                    ${assessmentData.summary.findings.map(item => `- ${item}`).join('<br>')}<br><br>
+                    <strong>Recommendations</strong><br>
+                    ${assessmentData.summary.recommendations.map(item => `- ${item}`).join('<br>')}
+                `
+            };
+            const updatedPatient = {
+                ...storedPatient,
+                ...patient,
+                aadharNumber: patientAadhar,
+                fullName: patientName,
+                phoneNumber,
+                personalInfo: {
+                    ...personalInfo,
+                    fullName: personalInfo.fullName || patientName,
+                    aadharNumber: patientAadhar,
+                    phoneNumber: personalInfo.phoneNumber || phoneNumber
+                },
+                ayushAssessments: [
+                    ...(storedPatient.ayushAssessments || patient.ayushAssessments || []),
+                    ayushReport
+                ],
+                latestAyushAssessment: ayushReport,
+                ayushAssessment,
+                status: 'completed',
+                registrationDate: storedPatient.registrationDate || patient.registrationDate || assessmentDate,
+                assessmentDate,
+                prescriptionType: ayushReport.systemName,
+                timestamp: assessmentDate
+            };
+            const queueKeys = ['medikiosk_patient_queue', 'medikiosk_doctor_queue_persistent'];
+
+            queueKeys.forEach(key => {
+                const queue = JSON.parse(localStorage.getItem(key) || '[]');
+                const existingIndex = queue.findIndex(record => getPatientAadhar(record) === patientAadhar);
+
+                if (existingIndex >= 0) {
+                    queue[existingIndex] = { ...queue[existingIndex], ...updatedPatient };
+                } else {
+                    queue.push(updatedPatient);
+                }
+
+                localStorage.setItem(key, JSON.stringify(queue));
+            });
+
+            localStorage.setItem('medikiosk_patient_data', JSON.stringify(updatedPatient));
+            localStorage.setItem('medikiosk_patient_session', JSON.stringify({
+                aadharNumber: patientAadhar,
+                patientName,
+                existingPatient: true,
+                sessionStart: new Date().toISOString()
+            }));
+
+            return updatedPatient;
+        }
+
+        function submitAssessment() {
+            const currentPatient = getCurrentPatient();
+            const translate = window.ayushTranslate || (text => text);
+
+            if (!currentPatient) {
+                alert(translate('Patient session not found. Please verify or register the patient before submitting an AYUSH assessment.'));
+                window.location.href = 'aadhar-verification.html';
+                return;
+            }
+
+            const assessmentData = {
+                system: currentSystem,
+                responses: responses,
+                timestamp: new Date().toISOString(),
+                summary: analyzeResponses(),
+                assessmentId: Date.now()
+            };
+            const updatedPatient = saveAyushReportForDoctor(currentPatient, assessmentData);
+            const systemName = formatSystemName(currentSystem);
+            const questionCount = Object.keys(responses).length;
+            const isBengali = window.LanguageManager?.getCurrentLanguage() === 'bn';
+            const completionTime = new Date().toLocaleString(isBengali ? 'bn-BD' : undefined);
+            
+            localStorage.setItem(`ayush_assessment_${currentSystem}_${assessmentData.assessmentId}`, JSON.stringify({
+                ...assessmentData,
+                patientAadhar: updatedPatient.aadharNumber,
+                patientName: updatedPatient.fullName
+            }));
+            
+            alert([
+                translate('Assessment Successfully Submitted!'),
+                '',
+                translate(`Your {system} assessment has been completed and sent to the doctor.`).replace('{system}', translate(systemName)),
+                '',
+                translate('Assessment Details:'),
+                `- ${translate('Assessment ID:')} ${assessmentData.assessmentId}`,
+                `- ${translate('Patient:')} ${updatedPatient.fullName}`,
+                `- ${translate('System:')} ${translate(systemName)}`,
+                `- ${translate('Questions Completed:')} ${questionCount}`,
+                `- ${translate('Completion Time:')} ${completionTime}`,
+                '',
+                translate('Your assessment report is now available on the doctor dashboard for this patient.'),
+                '',
+                translate('Next Steps:'),
+                `1. ${translate('Proceed to book appointment with {system} practitioner').replace('{system}', translate(systemName))}`,
+                `2. ${translate('Bring this Assessment ID: {id}').replace('{id}', assessmentData.assessmentId)}`,
+                `3. ${translate('The doctor can submit a response that you can view in Doctor Remarks')}`,
+                '',
+                translate('Thank you for using MediKiosk AYUSH services!')
+            ].join('\n'));
+            
+            closeAssessment();
+        }
+                function restartAssessment() {
+            startAssessment(currentSystem);
+        }
+        
+        function closeAssessment() {
+            document.getElementById('assessmentModal').style.display = 'none';
+        }
+        
+        console.log("🌿 AYUSH Interactive Assessment System loaded successfully!");
+        console.log("Available systems:", Object.keys(questions));
+    </script>
+    <script src="scripts/language.js"></script>
+    <script src="scripts/ayush-language.js"></script>
+</body>
+</html>
